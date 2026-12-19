@@ -1,0 +1,50 @@
+/* 即搭 · 可复用页内分享面板（发现页、活动详情页与快匹配页共用）
+ * 不调用系统 Web Share API：仅在页内展示链接并通过 Clipboard API / execCommand / 手动选中的顺序安全复制。
+ */
+.jida-share-sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: min(100%, var(--page-width));
+  max-width: none;
+  max-height: 90dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 -18px 50px rgba(20, 18, 14, .22);
+}
+.jida-share-sheet::backdrop { background: rgba(25, 28, 26, .42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+.jida-share-sheet[open] { display: flex; flex-direction: column; animation: jida-share-up .3s cubic-bezier(.22, 1, .36, 1) both; }
+html.sheet-open, html.sheet-open body { overflow: hidden; overscroll-behavior: contain; }
+.motion-lite .jida-share-sheet::backdrop { background: rgba(25, 28, 26, .52); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@keyframes jida-share-up { from { opacity: .55; transform: translateY(34px); } to { opacity: 1; transform: translateY(0); } }
+
+.share-panel { display: flex; flex-direction: column; width: 100%; min-height: 0; max-height: 90dvh; background: var(--card); }
+.share-head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 16px 8px; }
+.share-head h2 { margin: 0; color: var(--ink); font-size: 19px; font-weight: 850; line-height: 1.3; letter-spacing: -.03em; }
+.share-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.share-head .sheet-close { position: static; flex: none; }
+.jida-share-sheet .sheet-close { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: var(--divider); color: #565850; font-family: inherit; font-size: 22px; line-height: 1; }
+.jida-share-sheet .ds-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid transparent; border-radius: 999px; font-family: inherit; font-size: 13px; font-weight: 750; line-height: 1; white-space: nowrap; transition: transform .16s ease, opacity .2s ease, background-color .2s ease; }
+.jida-share-sheet .ds-btn:active:not(:disabled) { transform: scale(.96); }
+.jida-share-sheet .ds-btn--ink { border-color: var(--ink); background: var(--ink); color: #fffdf6; }
+.jida-share-sheet .ds-btn--ghost { border-color: var(--divider); background: transparent; color: var(--ink); }
+.share-body { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 10px; }
+.share-activity { display: flex; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--divider); border-radius: 14px; background: var(--paper); }
+.share-activity-icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: color-mix(in srgb, var(--coral) 12%, var(--card)); color: #a23f28; }
+.share-activity-icon .ico { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.share-activity-copy { min-width: 0; display: grid; gap: 2px; }
+.share-activity-copy strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--ink); font-size: 13.5px; font-weight: 800; line-height: 1.4; }
+.share-activity-copy span { overflow: hidden; color: var(--muted); font-size: 12px; line-height: 1.4; white-space: nowrap; text-overflow: ellipsis; }
+.share-link-label { margin-top: 2px; color: var(--muted); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.share-link-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.share-link-row input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid var(--divider); border-radius: 12px; outline: none; background: var(--paper); color: var(--ink); font-family: inherit; font-size: 12px; text-overflow: ellipsis; }
+.share-link-row input:focus { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(255, 121, 92, .14); }
+.share-copy { flex: none; min-height: 44px; padding: 0 13px; font-size: 13px; }
+.share-copy.is-copied { background: #2f4b18; color: #fffdf6; }
+.share-hint { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.share-foot { flex: none; display: flex; gap: 8px; padding: 0 16px calc(14px + var(--safe-bottom)); }
+.share-foot .ds-btn { flex: 1; min-height: 44px; }

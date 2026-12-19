@@ -1,0 +1,20 @@
+/* 即搭活动发现 · 动效配套
+ * GSAP 动效在 discover-motion.js 中启用；这里只处理无脚本/Swiper 失败时的轮播降级与状态。
+ */
+
+.hero-carousel:not(.swiper-initialized) .hero-track {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.hero-carousel:not(.swiper-initialized) .hero-track::-webkit-scrollbar { display: none; }
+.hero-carousel:not(.swiper-initialized) .hero-slide { scroll-snap-align: start; }
+.hero-carousel:not(.swiper-initialized) .hero-dots,
+.hero-carousel:not(.swiper-initialized) .hero-pause { display: none !important; }
+/* 手动点击/悬停暂停时，选中指示器仍保持品牌珊瑚色 */
+.hero-carousel.is-paused .hero-dot.is-active i { background: var(--coral); }
+
+/* GSAP 接管前的默认状态就是完全可见；隐藏只在 JS 主动设置内联样式时发生。 */
+.hero-cta { backface-visibility: hidden; }

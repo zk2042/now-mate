@@ -1,0 +1,500 @@
+/*
+ * 活动发起 · JIDA 品牌微交互层
+ * 视觉主线：一张米白纸感邀请函，随填写慢慢成形，最后盖下一枚珊瑚邮戳。
+ * 组件参考并改写自 DSH Design Studio：
+ * - timeline-steps（Origin UI comp-530，MIT）：当前流程节点呼吸光环
+ * - magnetic-button（Motion Primitives Magnetic，MIT）：桌面端主按钮 ≤3px 轻磁吸
+ * - tilt-card：仅桌面精准指针启用邀请函轻微视差与高光
+ * - m-wheel（WeUI picker，MIT）：时间滚轮在 activity.js 中驱动，此处只补输出反馈
+ * 所有动效只作用于 transform / opacity / 轻色彩，并完整支持 prefers-reduced-motion。
+ */
+
+html.act-dialog-open,
+html.act-dialog-open body {
+  overflow: hidden;
+}
+
+/* ---------- 邀请函指针视差（由 activity-motion.js 写入变量） ---------- */
+.act-invite {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+}
+
+.act-invite__glare {
+  transition: opacity .28s ease;
+}
+
+/* ---------- 流程当前节点：呼吸光环（timeline-steps 改写） ---------- */
+.act-step.is-current .act-step__node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: act-step-pulse 2.4s cubic-bezier(.2, .6, .4, 1) infinite;
+}
+
+@keyframes act-step-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(255, 121, 92, .44);
+  }
+
+  70%,
+  100% {
+    box-shadow: 0 0 0 11px rgba(255, 121, 92, 0);
+  }
+}
+
+/* ---------- 邮戳落定（必填全部完成时轻微盖印） ---------- */
+.act-invite.is-stamped .act-invite__postmark {
+  animation: act-postmark-press .62s cubic-bezier(.22, 1.15, .36, 1) both;
+}
+
+@keyframes act-postmark-press {
+  0% {
+    opacity: .35;
+    transform: rotate(-10deg) scale(1.16);
+  }
+
+  58% {
+    opacity: .92;
+    transform: rotate(-5deg) scale(.95);
+  }
+
+  100% {
+    opacity: .8;
+    transform: rotate(-6deg) scale(1);
+  }
+}
+
+/* ---------- 选择菜单与建议 ---------- */
+.act-select__menu,
+.act-suggest {
+  animation: act-menu-in .22s var(--act-ease) both;
+}
+
+@keyframes act-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ---------- 封面 ---------- */
+.act-cover[data-empty="true"] {
+  transition: border-color .2s ease, background-color .2s ease, transform .24s var(--act-ease);
+}
+
+.act-cover[data-empty="true"] .act-cover__add .act-ico {
+  transition: transform .28s var(--act-spring), color .2s ease;
+}
+
+.act-cover.is-dragging-file {
+  border-color: var(--act-coral);
+  background: var(--act-coral-soft);
+  box-shadow: 0 0 0 5px rgba(255, 121, 92, .14);
+}
+
+.act-cover.has-error {
+  border-color: var(--act-danger);
+  box-shadow: 0 0 0 4px rgba(179, 38, 61, .08);
+}
+
+/* ---------- 时间滑杆（dual-range 规范） ---------- */
+.act-slider:active .act-slider__fill {
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .act-cover[data-empty="true"]:hover {
+    border-color: var(--act-coral);
+    background: color-mix(in srgb, var(--act-coral) 19%, var(--act-cream));
+  }
+
+  .act-cover[data-empty="true"]:hover .act-cover__add .act-ico {
+    color: var(--act-coral);
+    transform: translateY(-2px) scale(1.06);
+  }
+
+  .act-cat:hover .act-cat__face {
+    background: var(--act-coral-wash);
+    transform: translateY(-1px);
+  }
+
+  .act-cat:has(input:checked):hover .act-cat__face {
+    background: #232724;
+  }
+
+  .act-select__trigger:not(:disabled):hover {
+    color: var(--act-coral-ink);
+  }
+
+  .act-select__option:hover:not([aria-selected="true"]) {
+    background: var(--act-coral-wash);
+  }
+
+  .act-suggest__item:hover,
+  .act-suggest__item:focus-visible {
+    background: var(--act-coral-wash);
+  }
+
+  .act-when__trigger:hover {
+    border-color: #d6ccbe;
+  }
+
+  .act-slider input[type="range"]:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+
+  .act-slider input[type="range"]:hover::-moz-range-thumb {
+    transform: scale(1.08);
+  }
+
+  .act-submit:not(.is-loading):hover {
+    background: #202421;
+    box-shadow:
+      0 12px 28px rgba(25, 28, 26, .18),
+      inset 0 1px 0 rgba(255, 255, 255, .12);
+  }
+
+  .act-submit:not(.is-loading):hover .act-submit__icon {
+    transform: rotate(-8deg) scale(1.05);
+  }
+
+  .act-submit:not(.is-loading):hover .act-submit__shine {
+    opacity: 1;
+    animation: act-submit-sheen .95s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .act-cover__btn:hover {
+    background: rgba(25, 28, 26, .96);
+  }
+
+  .act-btn--ghost:hover {
+    border-color: var(--act-ink);
+    background: #fff;
+  }
+
+  .act-btn--primary:hover {
+    background: #272c28;
+  }
+
+  .act-btn--danger:hover {
+    background: #9f2035;
+  }
+
+  .act-time-close:hover,
+  .act-time-cancel:hover {
+    background: var(--act-wash);
+  }
+
+  .act-time-confirm:hover {
+    background: #252a26;
+  }
+}
+
+@keyframes act-submit-sheen {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(110%);
+  }
+}
+
+/* ---------- 按下反馈 ---------- */
+.act-bar__back,
+.act-bar__clear {
+  transition: transform .16s var(--act-ease), color .2s ease;
+}
+
+.act-bar__back:active {
+  transform: scale(.9);
+}
+
+.act-bar__clear:active {
+  transform: scale(.95);
+}
+
+.act-cat:active .act-cat__face {
+  transform: scale(.965);
+}
+
+.act-select__trigger:active,
+.act-more-toggle:active {
+  transform: scale(.992);
+}
+
+.act-more-toggle {
+  transition: transform .18s var(--act-ease);
+}
+
+.act-when__trigger:active,
+.act-cover__add:active {
+  transform: scale(.995);
+}
+
+.act-cover__btn:active,
+.act-time-close:active {
+  transform: scale(.94);
+}
+
+.act-submit {
+  transform: translate(var(--mg-x, 0px), var(--mg-y, 0px));
+}
+
+.act-submit:active:not(.is-loading) {
+  transform: translate(var(--mg-x, 0px), var(--mg-y, 0px)) scale(.982);
+}
+
+.act-btn:active,
+.act-time-cancel:active,
+.act-time-confirm:active {
+  transform: scale(.975);
+}
+
+/* ---------- 提交中与就绪反馈 ---------- */
+.act-submit.is-loading .act-submit__shine {
+  opacity: 1;
+  animation: act-loading-shine 1.1s linear infinite;
+}
+
+.act-submit.is-loading .act-submit__icon {
+  animation: act-send-breathe .74s ease-in-out infinite alternate;
+}
+
+.act-submit.is-loading .act-submit__icon .act-ico {
+  animation: act-send-fly .74s cubic-bezier(.4, 0, .2, 1) infinite alternate;
+}
+
+@keyframes act-loading-shine {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes act-send-breathe {
+  from {
+    transform: scale(.93);
+  }
+
+  to {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes act-send-fly {
+  from {
+    transform: translate(-2px, 2px) rotate(0deg);
+  }
+
+  to {
+    transform: translate(3px, -3px) rotate(8deg);
+  }
+}
+
+/* ---------- 弹层入场 ---------- */
+.act-dialog[open] {
+  animation: act-dialog-in .4s cubic-bezier(.22, 1.1, .36, 1) both;
+}
+
+.act-dialog[open]::backdrop,
+.act-time-dialog[open]::backdrop {
+  animation: act-backdrop-in .26s ease both;
+}
+
+@keyframes act-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(.965);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes act-backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.act-time-dialog[open] {
+  animation: act-sheet-in .38s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+@keyframes act-sheet-in {
+  from {
+    opacity: .55;
+    transform: translateY(36px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (min-width: 1040px) {
+  .act-time-dialog[open] {
+    animation: act-dialog-in .4s cubic-bezier(.22, 1.1, .36, 1) both;
+  }
+}
+
+/* ---------- 成功回执 ---------- */
+.act-success__seal {
+  animation: act-seal-stamp .72s cubic-bezier(.22, 1.22, .36, 1) .12s both;
+}
+
+.act-success__check {
+  animation: act-check-pop .46s cubic-bezier(.34, 1.56, .64, 1) .44s both;
+}
+
+.act-success h2 {
+  animation: act-success-rise .48s cubic-bezier(.22, 1, .36, 1) .26s both;
+}
+
+.act-success__desc,
+.act-receipt,
+.act-success__note,
+.act-dialog--success .act-dialog__actions {
+  animation: act-success-rise .46s cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.act-success__desc {
+  animation-delay: .3s;
+}
+
+.act-receipt {
+  animation-delay: .34s;
+}
+
+.act-success__note {
+  animation-delay: .38s;
+}
+
+.act-dialog--success .act-dialog__actions {
+  animation-delay: .42s;
+}
+
+@keyframes act-seal-stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+
+  58% {
+    opacity: 1;
+    transform: scale(.93);
+  }
+
+  82% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes act-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(.35) rotate(-16deg);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes act-success-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 纸屑与花瓣（JS 注入，WAAPI 驱动） ---------- */
+.act-fx-layer {
+  position: fixed;
+  z-index: 1200;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.act-fx-petal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: block;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ---------- 减少动态效果：保留状态与文案 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .act-step.is-current .act-step__node::after,
+  .act-invite.is-stamped .act-invite__postmark,
+  .act-submit.is-loading .act-submit__shine,
+  .act-submit.is-loading .act-submit__icon,
+  .act-submit.is-loading .act-submit__icon .act-ico,
+  .act-dialog[open],
+  .act-dialog[open]::backdrop,
+  .act-time-dialog[open],
+  .act-time-dialog[open]::backdrop,
+  .act-success__seal,
+  .act-success__check,
+  .act-success h2,
+  .act-success__desc,
+  .act-receipt,
+  .act-success__note,
+  .act-dialog--success .act-dialog__actions,
+  .act-select__menu,
+  .act-suggest {
+    animation: none !important;
+  }
+
+  .act-invite {
+    transform: none !important;
+  }
+
+  .act-invite__glare {
+    display: none;
+  }
+
+  .act-submit {
+    transform: none !important;
+  }
+
+  .act-submit:active:not(.is-loading) {
+    transform: none !important;
+  }
+
+  .act-cover[data-empty="false"] {
+    touch-action: auto;
+  }
+}

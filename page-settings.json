@@ -1,0 +1,15 @@
+{
+  "screens": {
+    "activity-detail.html": {
+      "original": {
+        "kind": "web",
+        "size": "1280x800"
+      }
+    }
+  },
+  "devices": [
+    "390x844",
+    "430x932"
+  ],
+  "format": "dsh-design-studio/page-settings@1"
+}

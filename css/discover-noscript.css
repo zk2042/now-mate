@@ -1,0 +1,45 @@
+/* 仅禁用 JavaScript 时加载：保留顶栏与静态轮播封面，隐藏依赖脚本的筛选、列表和底部导航。 */
+.discover-controls,
+.activity-list,
+.empty-state,
+.list-end,
+.tabbar.jida-nav {
+  display: none !important;
+}
+
+noscript {
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 16px;
+  display: block;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+.noscript-note {
+  box-sizing: border-box;
+  width: min(100%, 430px);
+  margin: 0 auto;
+  padding: 18px 18px;
+  border: 1px solid #e9e5da;
+  border-radius: 18px;
+  background: #fffcf6;
+  color: #191c1a;
+  font-family: "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.65;
+  box-shadow: 0 10px 28px rgba(52, 43, 30, .12);
+  pointer-events: auto;
+}
+
+.noscript-note strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.noscript-note p {
+  margin: 0;
+  color: #77796f;
+}

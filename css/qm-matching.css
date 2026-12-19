@@ -1,0 +1,955 @@
+/* ==========================================================================
+   匹配中 / 信号场
+   参考：Aceternity UI 的 Aurora / Spotlight 氛围语言、Magic UI Orbiting Circles
+   的轨道系统，以及哲风壁纸首页的「壁纸即舞台」交互感。全部用原生 CSS / Canvas
+   实现，不引入 React 组件库或运行时依赖。
+   ========================================================================== */
+
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+body.live-page {
+  --live-ink: #191c1a;
+  --live-ink-2: #242824;
+  --live-paper: #fffcf6;
+  --live-paper-2: #f5f2e9;
+  --live-muted: #676a60;
+  --live-line: #e9e5da;
+  --live-line-soft: #f1ede4;
+  --live-lime: #c9f36a;
+  --live-coral: #ff795c;
+  --live-fast-tint: #e3f8b0;
+  --live-fast-ink: #3d5212;
+  --live-slow-tint: #ffe7e0;
+  --live-slow-ink: #963722;
+  --live-accent: var(--live-lime);
+  --live-accent-rgb: 201 243 106;
+  --live-tint-bg: var(--live-fast-tint);
+  --live-tint-ink: var(--live-fast-ink);
+  --live-gutter: clamp(20px, 5.4vw, 24px);
+  --live-bar-h: var(--home-topbar-height);
+  --live-avatar: clamp(34px, 9.6vw, 44px);
+  --live-signal: clamp(250px, 82vw, 372px);
+  --live-signal: clamp(250px, min(82vw, 44svh), 372px);
+  --live-orbit: calc(var(--live-signal) * .4);
+  --live-ease: cubic-bezier(.22, 1, .36, 1);
+  --live-ease-air: cubic-bezier(.16, 1, .3, 1);
+  --live-ease-land: cubic-bezier(.34, 1.56, .64, 1);
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: var(--live-paper);
+  color: var(--live-ink);
+  overflow-x: clip;
+}
+
+body.live-page[data-mode="slow"],
+body.live-page[data-urgent="true"] {
+  --live-accent: var(--live-coral);
+  --live-accent-rgb: 255 121 92;
+  --live-tint-bg: var(--live-slow-tint);
+  --live-tint-ink: var(--live-slow-ink);
+}
+
+.live-shell {
+  position: relative;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--live-paper);
+}
+
+/* ---------- 1. 深色信号场（摄影 + 极光 + 轨道） --------------------------- */
+
+.live-hero {
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  overflow: hidden;
+  padding-bottom: 54px;
+  color: var(--live-paper);
+  background: #101311;
+}
+
+.live-atmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(120% 100% at 50% 24%, #2a3027 0%, #1b1f1a 42%, #0e110f 100%);
+}
+
+.live-photo {
+  position: absolute;
+  inset: -4%;
+  width: 108%;
+  height: 108%;
+  object-fit: cover;
+  object-position: center 42%;
+  opacity: .58;
+  filter: saturate(.86) contrast(1.04) brightness(.88);
+  animation: live-kenburns 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.live-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(9 11 9 / .58) 0%, rgb(12 14 12 / .32) 25%, rgb(12 14 12 / .68) 66%, rgb(13 15 13 / .96) 100%),
+    radial-gradient(88% 74% at 50% 46%, transparent 0%, rgb(10 12 10 / .24) 68%, rgb(9 11 9 / .64) 100%);
+}
+
+.live-aurora {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.live-aurora--lime {
+  top: -26%;
+  left: -24%;
+  width: min(78vw, 640px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 50%, rgb(201 243 106 / .32) 0%, rgb(201 243 106 / .1) 36%, transparent 68%);
+  animation: live-drift 22s ease-in-out infinite alternate;
+}
+
+.live-aurora--coral {
+  right: -22%;
+  bottom: -36%;
+  width: min(68vw, 560px);
+  aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 50%, rgb(255 121 92 / .27) 0%, rgb(255 121 92 / .08) 38%, transparent 68%);
+  animation: live-drift 28s ease-in-out infinite alternate-reverse;
+}
+
+.live-spot {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--spot-x, 50%) var(--spot-y, 36%), rgb(255 252 246 / .17), transparent 68%);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.live-grain {
+  position: absolute;
+  inset: 0;
+  opacity: .13;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+}
+
+.live-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- 2. 顶栏：与首页同高，悬浮在影像上 ----------------------------- */
+
+.live-bar.qm-bar {
+  position: relative;
+  top: auto;
+  z-index: 6;
+  width: 100%;
+  max-width: var(--qm-w);
+  margin-inline: auto;
+  min-height: calc(var(--live-bar-h) + var(--safe-top));
+  padding: var(--safe-top) var(--live-gutter) 0;
+  background: transparent;
+  border-bottom: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  color: var(--live-paper);
+}
+
+.live-bar__title {
+  color: var(--live-paper);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-shadow: 0 2px 16px rgb(0 0 0 / .35);
+}
+
+.live-bar__btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgb(255 252 246 / .14);
+  border-radius: 50%;
+  background: rgb(255 252 246 / .08);
+  color: rgb(255 252 246 / .9);
+  text-decoration: none;
+  transition: background-color .2s var(--live-ease), transform .18s var(--live-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-bar__btn .ic {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.live-bar__btn:hover {
+  background: rgb(255 252 246 / .14);
+}
+
+.live-bar__btn:active {
+  transform: scale(.94);
+  background: rgb(255 252 246 / .18);
+}
+
+.live-page .live-bar__btn:focus-visible {
+  outline: 2px solid var(--live-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- 3. 中央信号系统 ------------------------------------------------- */
+
+.live-stage {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: clamp(6px, 1.6svh, 18px) var(--live-gutter) 0;
+  perspective: 1000px;
+  animation: live-rise .9s var(--live-ease-air) both;
+}
+
+.live-signal {
+  --live-orbit: calc(var(--live-signal) * .4);
+  position: relative;
+  width: var(--live-signal);
+  height: var(--live-signal);
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+  cursor: pointer;
+}
+
+.live-signal.is-burst .signal-orb {
+  animation: signal-burst .72s var(--live-ease);
+}
+
+.signal-halo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 98%;
+  height: 98%;
+  margin: auto;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--live-accent-rgb) / .34) 0%, rgb(var(--live-accent-rgb) / .12) 35%, transparent 68%);
+  opacity: .74;
+  animation: halo-breathe 6.5s ease-in-out infinite alternate;
+  pointer-events: none;
+  transition: background .5s;
+}
+
+.signal-ring {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  margin: auto;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.signal-ring--outer {
+  width: 92%;
+  height: 92%;
+  border: 1px dashed rgb(255 252 246 / .19);
+  animation: live-spin 46s linear infinite;
+}
+
+.signal-ring--outer::before {
+  content: "";
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: var(--live-accent);
+  box-shadow: 0 0 14px 3px rgb(var(--live-accent-rgb) / .65);
+  transition: background .4s, box-shadow .4s;
+}
+
+.signal-ring--ticks {
+  width: 80%;
+  height: 80%;
+  opacity: .46;
+  background: repeating-conic-gradient(rgb(255 252 246 / .34) 0 .55deg, transparent .55deg 6deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  animation: live-spin 72s linear infinite reverse;
+}
+
+.signal-ring--orbit {
+  width: 80%;
+  height: 80%;
+  border: 1px solid rgb(255 252 246 / .08);
+}
+
+.signal-progress {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 66%;
+  height: 66%;
+  margin: auto;
+  border-radius: 50%;
+  background: conic-gradient(var(--live-accent) var(--progress, 100%), rgb(255 252 246 / .12) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  filter: drop-shadow(0 0 5px rgb(var(--live-accent-rgb) / .45));
+  pointer-events: none;
+  transition: background .5s;
+}
+
+.signal-orb {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 56%;
+  height: 56%;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid rgb(255 252 246 / .15);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 32%, #2c3328 0%, #171b16 47%, #0e110e 100%);
+  box-shadow:
+    0 34px 70px rgb(0 0 0 / .55),
+    inset 0 1px 0 rgb(255 252 246 / .17),
+    0 0 70px rgb(var(--live-accent-rgb) / .15);
+  transform-origin: center;
+}
+
+.signal-orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 -24px 36px rgb(0 0 0 / .38), inset 0 14px 26px rgb(255 252 246 / .05);
+  pointer-events: none;
+}
+
+.orb-sweep {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 74%, rgb(var(--live-accent-rgb) / .11) 88%, rgb(var(--live-accent-rgb) / .36) 100%);
+  opacity: .64;
+  animation: live-spin 5.8s linear infinite;
+  pointer-events: none;
+}
+
+.orb-glint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(86% 58% at 30% 2%, rgb(255 252 246 / .16), transparent 64%);
+  pointer-events: none;
+}
+
+.signal-copy {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: clamp(7px, 1.4svh, 11px);
+  padding: 14px;
+  text-align: center;
+}
+
+.signal-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: rgb(255 252 246 / .66);
+  font-size: clamp(10px, 2.9vw, 11.5px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: .08em;
+  white-space: nowrap;
+}
+
+.signal-dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--live-accent);
+  animation: live-beat 2s ease-out infinite;
+  transition: background .4s;
+}
+
+.signal-time {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  color: #f8faec;
+  font-size: clamp(43px, calc(var(--live-signal) * .175), 64px);
+  font-weight: 900;
+  line-height: .95;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  white-space: nowrap;
+  text-shadow: 0 4px 26px rgb(0 0 0 / .35);
+}
+
+.signal-time .time-num {
+  display: inline-block;
+}
+
+.signal-time .time-sep {
+  display: inline-block;
+  min-width: .34em;
+  color: var(--live-accent);
+  font-size: .78em;
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  transform: translateY(-.06em);
+  transition: color .4s;
+}
+
+/* 轨道上的真实成员头像：Magic UI Orbiting Circles 的原生 CSS 版本 */
+.live-stack {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.orbit-avatar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--live-avatar);
+  height: var(--live-avatar);
+  margin-top: calc(var(--live-avatar) / -2);
+  margin-left: calc(var(--live-avatar) / -2);
+  transform: rotate(var(--a, 0deg)) translateY(calc(-1 * var(--live-orbit))) rotate(var(--a-inv, 0deg));
+  pointer-events: none;
+}
+
+.orbit-avatar::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--live-accent-rgb) / .55);
+  box-shadow: 0 0 18px rgb(var(--live-accent-rgb) / .24);
+  transition: border-color .4s, box-shadow .4s;
+}
+
+.orbit-avatar[data-self="true"]::before {
+  border-color: rgb(255 252 246 / .5);
+  box-shadow: 0 0 18px rgb(255 252 246 / .14);
+}
+
+.orbit-avatar img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 2px solid #0d100e;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1c211b;
+  box-shadow: 0 10px 24px rgb(0 0 0 / .46);
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.orbit-avatar.is-new img {
+  animation: orbit-join .66s var(--live-ease-land) both;
+}
+
+.orbit-avatar.is-new::before {
+  animation: orbit-ring-in .8s var(--live-ease) both;
+}
+
+/* ---------- 4. 匹配状态胶囊 ------------------------------------------------- */
+
+.live-status {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: fit-content;
+  max-width: calc(100% - var(--live-gutter) * 2);
+  margin: clamp(7px, 1.4svh, 12px) auto 0;
+  padding: 6px 13px 6px 11px;
+  border: 1px solid rgb(255 252 246 / .16);
+  border-radius: var(--radius-pill);
+  background: rgb(255 252 246 / .085);
+  color: rgb(255 252 246 / .9);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  text-align: center;
+  animation: live-fade .9s .18s var(--live-ease) both;
+}
+
+.live-status__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--live-accent);
+  animation: live-beat 2s ease-out infinite;
+  transition: background .4s;
+}
+
+/* ---------- 5. 暖纸信息层 --------------------------------------------------- */
+
+.live-sheet {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  flex: 1 0 auto;
+  margin-top: -28px;
+  border-radius: 28px 28px 0 0;
+  background: var(--live-paper);
+  box-shadow: 0 -18px 44px rgb(9 11 9 / .18);
+  animation: live-sheet-in .82s .06s var(--live-ease-air) both;
+}
+
+.live-sheet__inner {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: var(--qm-w);
+  margin-inline: auto;
+  padding: 30px var(--live-gutter) calc(16px + var(--safe-bottom));
+}
+
+.live-core {
+  display: grid;
+  justify-items: center;
+  gap: clamp(9px, 1.6svh, 14px);
+  text-align: center;
+}
+
+.live-title {
+  margin: 0;
+  max-width: 100%;
+  color: var(--live-ink);
+  font-size: clamp(27px, 7.6vw, 34px);
+  font-weight: 850;
+  line-height: 1.16;
+  letter-spacing: -.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.live-chip {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 4px 10px;
+  border: 1px solid color-mix(in srgb, var(--live-accent) 56%, var(--live-paper));
+  border-radius: var(--radius-pill);
+  background: var(--live-tint-bg);
+  color: var(--live-tint-ink);
+  font-size: 11.5px;
+  font-weight: 750;
+  line-height: 1.25;
+  letter-spacing: .01em;
+  transition: background .4s, color .4s, border-color .4s;
+}
+
+/* 匹配信息逐行拆开：左侧小标签，右侧一行一个值，用正常行距消化暖纸层的空白。 */
+.live-facts {
+  display: grid;
+  justify-self: center;
+  width: min(100%, 336px);
+  margin: 0;
+  padding: 0;
+  gap: clamp(1px, .4svh, 3px);
+  text-align: left;
+}
+
+.live-fact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: clamp(32px, 4svh, 38px);
+  padding: clamp(3px, .8svh, 5px) 2px;
+}
+
+.live-fact dt {
+  flex: none;
+  width: 4.9em;
+  color: var(--live-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.live-fact dd {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--live-ink);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 6. 底部唯一动作 --------------------------------------------------- */
+
+.live-footer {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.live-cancel {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--live-ink);
+  color: var(--live-paper);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: .01em;
+  box-shadow: 0 14px 30px rgb(25 28 26 / 16%);
+  cursor: pointer;
+  transition: background-color .2s var(--live-ease), transform .16s var(--live-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.live-cancel:hover {
+  background: var(--live-ink-2);
+}
+
+.live-cancel:active {
+  transform: scale(.985);
+}
+
+.live-cancel:focus-visible {
+  outline: 2px solid var(--live-ink);
+  outline-offset: 3px;
+}
+
+/* ---------- 8. 动效 ---------------------------------------------------------- */
+
+@keyframes live-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes live-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes live-sheet-in {
+  from { opacity: .4; transform: translateY(36px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes live-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes live-kenburns {
+  from { transform: scale(1.025) translate3d(0, 0, 0); }
+  to { transform: scale(1.11) translate3d(-1.2%, -1.4%, 0); }
+}
+
+@keyframes live-drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(7%, 9%, 0) scale(1.12); }
+}
+
+@keyframes halo-breathe {
+  from { opacity: .52; transform: scale(.96); }
+  to { opacity: .88; transform: scale(1.05); }
+}
+
+@keyframes live-beat {
+  0% { box-shadow: 0 0 0 0 rgb(var(--live-accent-rgb) / .6); }
+  70%, 100% { box-shadow: 0 0 0 7px rgb(var(--live-accent-rgb) / 0); }
+}
+
+@keyframes signal-burst {
+  0% { transform: scale(1); }
+  36% { transform: scale(1.055); }
+  100% { transform: scale(1); }
+}
+
+@keyframes orbit-join {
+  0% { opacity: 0; transform: scale(.35); }
+  64% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes orbit-ring-in {
+  0% { opacity: 0; transform: scale(.5); }
+  60% { opacity: 1; transform: scale(1.18); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* ---------- 9. 小屏 / 降级 --------------------------------------------------- */
+
+@media (min-width: 360px) and (max-width: 699px) and (min-height: 760px) {
+  .live-stage {
+    padding-top: clamp(14px, 3svh, 26px);
+  }
+
+  .live-signal {
+    --live-signal: clamp(320px, min(86vw, 47svh), 392px);
+  }
+
+  .live-status {
+    margin-top: 10px;
+  }
+
+  .live-hero {
+    padding-bottom: 58px;
+  }
+}
+
+@media (max-height: 700px) {
+  .live-page {
+    --live-gutter: 20px;
+  }
+
+  .live-hero {
+    padding-bottom: 46px;
+  }
+
+  .live-stage {
+    padding-top: 4px;
+  }
+
+  .live-sheet__inner {
+    padding-top: 26px;
+    gap: 12px;
+  }
+
+  .live-status {
+    margin-top: 6px;
+  }
+
+  .live-core {
+    gap: 8px;
+  }
+
+  .live-facts {
+    width: min(100%, 322px);
+    gap: 1px;
+  }
+
+  .live-fact {
+    min-height: 26px;
+    gap: 10px;
+    padding: 2px;
+  }
+
+  .live-fact dt {
+    width: 4.8em;
+    font-size: 11px;
+  }
+
+  .live-fact dd {
+    font-size: 13px;
+  }
+
+  .live-chip {
+    padding: 3px 9px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 359px) {
+  .live-title {
+    font-size: 25px;
+  }
+
+  .live-sheet__inner {
+    padding-top: 24px;
+    padding-bottom: calc(12px + var(--safe-bottom));
+  }
+
+  .live-hero {
+    padding-bottom: 48px;
+  }
+
+  .live-cancel {
+    min-height: 50px;
+  }
+}
+
+@media (max-height: 600px) {
+  .live-hero {
+    padding-bottom: 44px;
+  }
+
+  .live-sheet__inner {
+    padding-top: 18px;
+    gap: 8px;
+  }
+
+  .live-core {
+    gap: 6px;
+  }
+
+  .live-title {
+    font-size: 24px;
+  }
+
+  .live-facts {
+    width: min(100%, 300px);
+    gap: 0;
+  }
+
+  .live-fact {
+    min-height: 20px;
+    gap: 9px;
+    padding: 1px 2px;
+  }
+
+  .live-fact dt {
+    width: 4.7em;
+    font-size: 10.5px;
+  }
+
+  .live-fact dd {
+    font-size: 12.5px;
+    line-height: 1.35;
+  }
+
+  .live-chip {
+    padding: 2px 8px;
+    font-size: 10.5px;
+  }
+
+  .live-footer {
+    padding-top: 4px;
+  }
+
+  .live-cancel {
+    min-height: 48px;
+  }
+}
+
+@media (min-width: 700px) and (min-height: 600px) {
+  .live-hero {
+    padding-bottom: 68px;
+  }
+
+  .live-signal {
+    --live-signal: 400px;
+  }
+
+  .live-stage {
+    padding-top: 12px;
+    padding-bottom: 8px;
+  }
+
+  .live-status {
+    margin-top: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-photo,
+  .live-aurora,
+  .signal-halo,
+  .signal-ring--outer,
+  .signal-ring--ticks,
+  .orb-sweep,
+  .live-stage,
+  .live-status,
+  .live-sheet,
+  .live-signal.is-burst .signal-orb,
+  .orbit-avatar.is-new img,
+  .orbit-avatar.is-new::before,
+  .signal-dot,
+  .live-status__dot {
+    animation: none !important;
+  }
+
+  .live-sheet {
+    opacity: 1;
+    transform: none;
+  }
+
+  .orb-sweep {
+    display: none;
+  }
+
+  .live-page *,
+  .live-page *::before,
+  .live-page *::after {
+    transition-duration: .001ms !important;
+  }
+}
+
+.qm-lite .live-photo,
+.qm-lite .live-aurora,
+.qm-lite .signal-halo,
+.qm-lite .signal-ring--outer,
+.qm-lite .signal-ring--ticks,
+.qm-lite .orb-sweep,
+.qm-lite .live-stage,
+.qm-lite .live-sheet,
+.qm-lite .live-status,
+.qm-lite .signal-dot,
+.qm-lite .live-status__dot {
+  animation: none;
+}
+
+.qm-lite .signal-halo {
+  opacity: .72;
+}
+
+.qm-lite .orb-sweep {
+  display: none;
+}
+
+.qm-lite .live-sheet {
+  opacity: 1;
+  transform: none;
+}

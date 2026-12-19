@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN" class="match-page">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151715">
+  <title>快匹配 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://at.alicdn.com/t/c/font_5257771_w3nkh840ku.css">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/match.css">
+  <link rel="stylesheet" href="./css/match-flight.css">
+  <link rel="stylesheet" href="./css/qm-system.css">
+  <link rel="stylesheet" href="./css/like-jelly.css">
+  <link rel="stylesheet" href="./css/jida-share.css">
+  <script defer src="./js/campus-data.js"></script>
+  <script defer src="./js/qm-session.js"></script>
+  <script defer src="./js/jida-share.js"></script>
+  <script defer src="./js/match.js"></script>
+  <script defer src="./js/match-flight.js"></script>
+</head>
+
+<body>
+  <main class="app match-app" aria-label="附近急寻">
+    <canvas id="matchFlight" aria-hidden="true"></canvas>
+    <header class="match-tools">
+      <h1>快匹配</h1>
+      <button id="progressEntry" class="match-text" type="button" hidden>我的急寻</button>
+      <button id="publishEntry" class="match-compose" type="button" hidden>发起急寻</button>
+  <button id="matchSearch" class="match-search" type="button" aria-label="搜索活动、急寻与搭子"><i
+          class="iconfont icon-sousuo" aria-hidden="true"></i></button>
+      <button id="matchMode" class="match-mode" type="button" aria-label="切换为双列浏览" aria-controls="matchFeed"><i
+          class="iconfont icon-shuanglie" aria-hidden="true"></i></button>
+    </header>
+    <div id="matchScroller">
+      <section id="matchFeed" class="match-feed" data-layout="single" aria-label="急寻列表"></section>
+      <div id="matchSentinel" aria-hidden="true"></div>
+    </div>
+    <nav class="tabbar jida-nav match-nav" aria-label="主导航">
+      <a class="tab" href="./index.html"><span class="tab-icon" aria-hidden="true"><i
+            class="iconfont icon-shouye2"></i></span><small>首页</small></a>
+      <a class="tab" href="./discover.html"><span class="tab-icon" aria-hidden="true"><i
+            class="iconfont icon-shouye"></i></span><small>活动</small></a>
+      <a class="tab match active" href="./match.html" aria-current="page"><span class="tab-icon" aria-hidden="true"><i
+            class="iconfont icon-shandian1"></i></span><small>快匹配</small></a>
+      <button class="tab" type="button" data-coming="消息"><span class="tab-icon" aria-hidden="true"><i
+            class="iconfont icon-liaotian"></i></span><small>消息</small></button>
+      <button class="tab" type="button" data-coming="我的"><span class="tab-icon" aria-hidden="true"><i
+            class="iconfont icon-wode1"></i></span><small>我的</small></button>
+    </nav>
+    <div class="toast" id="matchToast" role="status"></div>
+    <dialog class="match-dialog sheet" id="matchDialog" aria-labelledby="matchDialogTitle">
+      <div class="grab" aria-hidden="true"></div>
+      <button type="button" class="close" aria-label="关闭">×</button>
+      <div class="match-detail-bar">
+        <button type="button" class="match-detail-back"><span aria-hidden="true">‹</span> 返回</button>
+        <span>急寻详情</span>
+      </div>
+      <h3 id="matchDialogTitle" tabindex="-1"></h3>
+      <div id="matchDialogBody"></div>
+    </dialog>
+    <dialog class="jida-share-sheet" id="shareSheet" aria-labelledby="shareTitle">
+      <div class="share-panel">
+        <header class="share-head">
+          <div>
+            <h2 id="shareTitle">分享急寻</h2>
+            <p id="shareSubtitle">把这条急寻发给想一起出发的搭子</p>
+          </div>
+          <button class="sheet-close" id="shareClose" type="button" aria-label="关闭分享">×</button>
+        </header>
+        <div class="share-body">
+          <div class="share-activity">
+            <span class="share-activity-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span>
+            <div class="share-activity-copy">
+              <strong id="shareActivityTitle"></strong>
+              <span id="shareActivityMeta"></span>
+            </div>
+          </div>
+          <label class="share-link-label" for="shareLinkInput">分享链接</label>
+          <div class="share-link-row">
+            <input id="shareLinkInput" type="text" readonly inputmode="url" spellcheck="false" autocomplete="off">
+            <button type="button" class="ds-btn ds-btn--ink share-copy" id="shareCopy">复制链接</button>
+          </div>
+          <p class="share-hint" id="shareHint">复制后发送给同学即可。</p>
+        </div>
+        <footer class="share-foot"><button type="button" class="ds-btn ds-btn--ghost" id="shareDone">关闭</button></footer>
+      </div>
+    </dialog>
+  </main>
+  <template id="matchCard">
+    <article class="match-card">
+      <div class="match-card-layout">
+        <div class="match-photo">
+          <img alt="" decoding="async">
+          <span class="match-badge"><i class="iconfont icon-shandian" aria-hidden="true"></i> <span
+              data-field="type"></span></span>
+        </div>
+        <div class="match-card-body">
+          <div class="match-headline">
+            <h2 data-field="title"></h2><span class="match-clock">剩余 <time></time></span>
+          </div>
+          <div class="match-brief">
+            <div class="match-fact">
+              <span><svg class="match-fact__ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.9"/></svg>时间</span>
+              <span data-field="start"></span>
+            </div>
+            <div class="match-fact">
+              <span><svg class="match-fact__ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-5.4 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.4 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>目的地</span>
+              <span data-field="route"></span>
+            </div>
+          </div>
+          <div class="match-people"><span data-field="participants"></span><span data-field="capacity"></span><span
+              data-field="spots"></span></div>
+          <div class="match-host">
+            <img data-field="avatar" alt="" decoding="async">
+            <div class="match-host-copy">
+              <div class="match-host-name"><b data-field="author"></b><span class="level-badge"><i
+                    class="iconfont icon-guanfangbanben" aria-hidden="true"></i><span data-field="level"></span></span>
+              </div>
+              <div class="match-school"><span data-field="school"></span></div>
+            </div>
+            <span class="match-verified" data-field="verified" role="img" aria-label="学生认证" hidden>
+              <i class="iconfont icon-shidirenzheng" aria-hidden="true"></i>学生认证
+            </span>
+          </div>
+        </div>
+        <div class="match-card-actions">
+          <button type="button" data-action="respond" aria-haspopup="dialog"><i class="iconfont icon-shandian"
+              aria-hidden="true"></i><span>立即响应</span></button>
+          <button type="button" data-action="detail" aria-haspopup="dialog"><span>查看详情</span></button>
+          <label class="c-like-jelly match-favorite" data-comp="like-jelly">
+            <input type="checkbox" data-action="favorite" aria-label="收藏">
+            <span class="lj-btn">
+              <svg class="lj-star" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z">
+                </path>
+              </svg>
+            </span>
+            <span class="lj-ring" aria-hidden="true"></span>
+            <span class="lj-burst" aria-hidden="true">
+              <i style="--a:0deg"></i>
+              <i style="--a:45deg"></i>
+              <i style="--a:90deg"></i>
+              <i style="--a:135deg"></i>
+              <i style="--a:180deg"></i>
+              <i style="--a:225deg"></i>
+              <i style="--a:270deg"></i>
+              <i style="--a:315deg"></i>
+            </span>
+          </label>
+          <button type="button" data-action="share" aria-label="分享" title="分享"><i class="iconfont icon-fenxiang"
+              aria-hidden="true"></i></button>
+        </div>
+      </div>
+    </article>
+  </template>
+</body>
+
+</html>

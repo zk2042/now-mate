@@ -1,0 +1,14 @@
+#matchFlight {
+  position: fixed;
+  pointer-events: none;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: calc(var(--home-topbar-height) + var(--safe-top));
+  width: min(100%, var(--page-width), 430px);
+  height: calc(100dvh - var(--home-topbar-height) - var(--safe-top));
+  z-index: calc(var(--z-header) - 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #matchFlight { display: none; }
+}

@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F2E9">
+  <title>发起急寻 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/publish-icons.css">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/qm-publish.css">
+  <link rel="stylesheet" href="./css/qm-publish-motion.css">
+  <script defer src="./js/campus-data.js"></script>
+  <script defer src="./js/qm-session.js"></script>
+  <script defer src="./js/publish.js"></script>
+  <script defer src="./js/publish-motion.js"></script>
+</head>
+
+<body>
+  <main class="app publish-app">
+    <header class="publish-bar">
+        <a id="publishBack" href="./match.html" aria-label="返回"><i class="iconfont icon-back" aria-hidden="true"></i></a>
+        <h1>发起急寻</h1>
+        <button id="clearPublish" type="button">清空</button>
+    </header>
+    <section class="pub-head">
+      <div class="pub-intro">
+        <h2>今天想找个搭子？</h2>
+        <p>填好你想做的事，即搭会限时匹配附近的同学。</p>
+      </div>
+      <img class="pub-doodle" src="./assets/updates/太阳阳光线稿涂鸦.gif" alt="" decoding="async">
+    </section>
+    <div class="workspace">
+      <section class="pub-timeline" aria-label="快匹配流程">
+        <div class="pub-timeline__head">
+          <span class="pub-timeline__title">快匹配流程</span>
+          <span class="pub-timeline__badge">当前 <b>1</b> / 3</span>
+        </div>
+        <div class="pub-timeline__track">
+          <span class="pub-timeline__line" aria-hidden="true"></span>
+          <ol class="pub-timeline__steps">
+            <li class="pub-step is-current" aria-current="step">
+              <span class="pub-step__node"><em>1</em></span>
+              <span class="pub-step__label">填写需求</span>
+            </li>
+            <li class="pub-step">
+              <span class="pub-step__node"><em>2</em></span>
+              <span class="pub-step__label">限时匹配</span>
+            </li>
+            <li class="pub-step">
+              <span class="pub-step__node"><em>3</em></span>
+              <span class="pub-step__label">确认成局</span>
+            </li>
+          </ol>
+        </div>
+        <p class="pub-timeline__note">发布后开始限时匹配，成局后确认集合信息。</p>
+      </section>
+      <span id="publishStatus" class="publish-visually-hidden" role="status"></span>
+
+    <dialog id="similarSheet" aria-labelledby="similarHeading" aria-describedby="similarSummary">
+      <section class="similar-radar" aria-label="顺路雷达">
+        <div class="similar-radar__bar">
+          <p class="similar-radar__kicker"><i class="similar-radar__pulse" aria-hidden="true"></i>顺路雷达 · 发现相似急寻</p>
+          <button id="similarClose" class="similar-radar__close" type="button" aria-label="关闭"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="similar-radar__main">
+          <div class="similar-radar__copy">
+            <h2 id="similarHeading" tabindex="-1">附近有人在等<br>这一局</h2>
+            <p class="similar-radar__sub" id="similarSummary" data-similar-summary>你填的需求，附近正好有相似急寻。</p>
+          </div>
+          <div class="similar-radar__scope" aria-hidden="true">
+            <span class="similar-radar__ring similar-radar__ring--1"></span>
+            <span class="similar-radar__ring similar-radar__ring--2"></span>
+            <span class="similar-radar__ring similar-radar__ring--3"></span>
+            <span class="similar-radar__sweep"></span>
+            <span class="similar-radar__blip similar-radar__blip--a"></span>
+            <span class="similar-radar__blip similar-radar__blip--b"></span>
+            <span class="similar-radar__blip similar-radar__blip--c"></span>
+            <span class="similar-radar__core"><i class="iconfont icon-shandian"></i></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="similar-body">
+        <div class="similar-body__head">
+          <h3>正在等人的急寻</h3>
+          <span class="similar-count-pill" id="similarCount">1 条相似</span>
+        </div>
+        <div id="similarList"></div>
+      </div>
+
+      <footer class="similar-footer">
+        <button id="similarContinue" type="button"><span>继续发布我的急寻</span><i class="iconfont icon-right"
+            aria-hidden="true"></i></button>
+        <p class="similar-hint" id="similarHint">继续发布后，才开始 <b id="similarDuration">10 分钟</b>倒计时</p>
+        <button id="similarCancel" type="button">先不发了</button>
+      </footer>
+    </dialog>
+    <template id="similarItem">
+      <a class="similar-card">
+        <div class="similar-card__media">
+          <img class="similar-cover" alt="">
+          <span class="similar-type"></span>
+        </div>
+        <div class="similar-card__main">
+          <strong class="similar-card__title"></strong>
+          <span class="similar-card__host">
+            <img class="similar-avatar" alt="">
+            <span class="similar-host"></span>
+            <span class="similar-sep" aria-hidden="true">·</span>
+            <span class="similar-time"></span>
+          </span>
+          <span class="similar-card__place">
+            <i class="iconfont icon-dingwei" aria-hidden="true"></i>
+            <span class="similar-place"></span>
+          </span>
+          <span class="similar-card__foot">
+            <span class="similar-progress">
+              <span class="similar-progress__line">
+                <b class="similar-spots"></b>
+                <span class="similar-progress__count">已匹配 <span class="similar-count"></span></span>
+              </span>
+              <progress aria-label="匹配进度"></progress>
+            </span>
+            <span class="similar-card__go">看看这局<i class="iconfont icon-right" aria-hidden="true"></i></span>
+          </span>
+        </div>
+      </a>
+    </template>
+
+    <form id="publishForm" novalidate>
+      <section class="publish-group" aria-label="内容">
+        <fieldset class="publish-categories" id="categories">
+          <legend>想一起做什么？<small>分类 <span class="publish-required" aria-hidden="true">*</span></small></legend>
+          <div class="publish-category-grid">
+            <div class="publish-category-items" id="categoryOptions"></div>
+            <button class="publish-category-more" id="categoryToggle" type="button" aria-expanded="false"
+              aria-controls="extraCategories" hidden><i class="iconfont icon-Gc_67_public-MenuOutlined"
+                aria-hidden="true"></i><span>更多</span></button>
+            <div class="publish-fold publish-category-extra" id="extraCategories" hidden>
+              <div class="publish-fold-content publish-category-items"></div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="publish-project" id="projectField">
+          <label id="projectLabel" for="projectTrigger">具体项目 <b class="publish-required" aria-hidden="true">*</b></label>
+          <input id="project" name="project" type="hidden">
+          <div class="publish-select">
+            <button id="projectTrigger" type="button" aria-labelledby="projectLabel projectValue"
+              aria-expanded="false" aria-controls="projectChoices" disabled>
+              <span id="projectValue">请先选择分类</span><i class="iconfont icon-right" aria-hidden="true"></i>
+            </button>
+            <div id="projectChoices" class="publish-select-menu" role="listbox" aria-labelledby="projectLabel" hidden>
+            </div>
+          </div>
+        </div>
+
+        <div class="composer">
+        <div class="publish-field">
+          <label class="publish-field-label" for="urgentTitle">急寻标题 <small>限 50 字</small></label>
+          <div class="publish-input-wrap">
+            <input id="urgentTitle" class="publish-input pub-line" name="title" type="text" maxlength="50"
+              placeholder="一句话说清你想找什么搭子">
+            <span class="publish-counter" id="titleCounter" aria-hidden="true">0/50</span>
+          </div>
+        </div>
+
+        <div class="publish-field">
+          <label class="publish-field-label" for="urgentDesc">急寻描述 <small>限 200 字</small></label>
+          <div class="publish-input-wrap">
+            <textarea id="urgentDesc" class="publish-input publish-textarea" name="description" maxlength="200"
+              rows="3" placeholder="补充时间、地点、要求等细节"></textarea>
+            <span class="publish-counter" id="descCounter" aria-hidden="true">0/200</span>
+          </div>
+        </div>
+
+        <div class="publish-field publish-cover-field">
+          <div class="publish-field-label" id="coverLabel">活动封面图 <b class="publish-required"
+              aria-hidden="true">*</b><small>10 MB 以内</small></div>
+          <div class="publish-cover" id="coverStage" data-empty="true">
+            <img id="coverPreview" alt="">
+            <label class="publish-cover-add" for="cover">
+              <i class="iconfont icon-image" aria-hidden="true"></i>
+              <span id="coverAction">上传</span>
+            </label>
+            <button class="publish-cover-remove" id="coverRemove" type="button" aria-label="删除封面" hidden>
+              删除
+            </button>
+            <input id="cover" class="publish-visually-hidden" name="cover" type="file" accept="image/*" required>
+          </div>
+          <p class="publish-cover-hint" id="coverHint" hidden>拖动图片可调整显示范围</p>
+        </div>
+        </div>
+      </section>
+
+      <section class="publish-group" aria-label="时间与地点">
+        <h3 class="publish-group__title">时间与地点</h3>
+
+        <div class="schedule">
+        <div class="publish-row">
+          <div class="publish-field-label" id="peopleLabel">总人数 <small>含本人 · 2–4 人</small></div>
+          <div class="publish-count" role="group" aria-labelledby="peopleLabel">
+            <button type="button" id="fewerPeople" aria-label="减少人数" disabled>−</button>
+            <output id="peopleValue" aria-live="polite">2<span> 人</span></output>
+            <button type="button" id="morePeople" aria-label="增加人数">+</button>
+            <input type="hidden" name="total" value="2">
+          </div>
+        </div>
+
+        <div class="publish-row">
+          <label class="publish-field-label" for="timeTrigger">出发时间 <small>仅限今天</small></label>
+          <button id="timeTrigger" class="publish-time-trigger" type="button" aria-haspopup="dialog"
+            aria-expanded="false" aria-controls="timeSheet">
+            <i class="iconfont icon-huodong" aria-hidden="true"></i>
+            <span id="timeLabel">现在</span>
+            <i class="iconfont icon-right" aria-hidden="true"></i>
+          </button>
+          <input id="departTime" name="time" type="hidden">
+        </div>
+
+        </div>
+        <div class="route">
+        <span class="publish-route-rail" aria-hidden="true">
+          <svg class="publish-route-line" viewBox="0 0 24 100" preserveAspectRatio="none" focusable="false">
+            <path class="publish-route-line__base" d="M12 25 C4 36, 20 42, 12 50 C4 58, 20 64, 12 75" vector-effect="non-scaling-stroke"/>
+            <path class="publish-route-line__flow" d="M12 25 C4 36, 20 42, 12 50 C4 58, 20 64, 12 75" vector-effect="non-scaling-stroke"/>
+          </svg>
+          <span class="publish-route-pin publish-route-pin--dest"><i class="iconfont icon-dingwei"></i></span>
+          <span class="publish-route-pin publish-route-pin--meet"><i class="iconfont icon-meet"></i></span>
+        </span>
+        <div class="publish-row publish-row-place">
+          <label class="publish-field-label" for="destination">目的地 <b class="publish-required"
+              aria-hidden="true">*</b></label>
+          <div class="publish-place">
+            <div class="publish-place-field">
+              <i class="iconfont icon-dingwei" aria-hidden="true"></i>
+              <input id="destination" name="destination" type="text" placeholder="搜索校园地点" autocomplete="off"
+                maxlength="60" required>
+            </div>
+            <ul class="publish-suggest" id="destinationSuggest" role="listbox" aria-label="地点建议" hidden></ul>
+          </div>
+        </div>
+
+        <div class="publish-row">
+          <label class="publish-field-label" for="meetPoint">集合地</label>
+          <div class="publish-place-field">
+            <i class="iconfont icon-meet" aria-hidden="true"></i>
+            <input id="meetPoint" class="publish-input publish-input-sm" name="meetPoint" type="text"
+            placeholder="例如：东区篮球场门口" maxlength="40">
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <section class="publish-group" aria-label="匹配规则">
+        <h3 class="publish-group__title">匹配规则</h3>
+
+        <fieldset class="publish-timer">
+          <legend>倒计时设置</legend>
+          <div class="publish-seg" data-seg>
+            <label><input type="radio" name="duration" value="5"><span>5 分钟</span></label>
+            <label><input type="radio" name="duration" value="10" checked><span>10 分钟</span></label>
+            <label><input type="radio" name="duration" value="20"><span>20 分钟</span></label>
+          </div>
+          <p>倒计时结束仍未成局，急寻自动关闭。</p>
+        </fieldset>
+
+        <div class="publish-row" role="group" aria-labelledby="radiusLabel">
+          <span class="publish-field-label" id="radiusLabel">附近范围</span>
+          <div class="publish-seg publish-seg-sm" data-seg>
+            <label><input type="radio" name="radius" value="1" checked><span>1 km</span></label>
+            <label><input type="radio" name="radius" value="3"><span>3 km</span></label>
+            <label><input type="radio" name="radius" value="5"><span>5 km</span></label>
+          </div>
+        </div>
+
+        <div class="publish-row" role="group" aria-labelledby="genderLabel">
+          <span class="publish-field-label" id="genderLabel">性别要求</span>
+          <div class="publish-seg publish-seg-sm" data-seg>
+            <label><input type="radio" name="gender" value="不限" checked><span>不限</span></label>
+            <label><input type="radio" name="gender" value="男生"><span>男生</span></label>
+            <label><input type="radio" name="gender" value="女生"><span>女生</span></label>
+          </div>
+        </div>
+      </section>
+
+      <footer class="publish-footer">
+        <button id="publishSubmit" type="submit">
+          <i class="iconfont icon-shandian" aria-hidden="true"></i>
+          <span class="publish-submit-label">开始匹配</span>
+          <span id="durationSummary">10 分钟</span>
+        </button>
+      </footer>
+    </form>
+    </div>
+
+    <div class="sheet-backdrop" id="timeSheet" aria-hidden="true">
+      <div class="sheet publish-sheet" role="dialog" aria-modal="true" aria-labelledby="timeSheetTitle" aria-describedby="timeSheetDesc">
+        <header class="publish-sheet-head">
+          <div class="publish-sheet-copy">
+            <span class="publish-sheet-kicker"><i aria-hidden="true"></i>拖动滚轮，松手自动吸附</span>
+            <h2 id="timeSheetTitle">选择出发时间</h2>
+          </div>
+          <button class="publish-sheet-close" id="timeSheetClose" type="button" aria-label="关闭时间选择">
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <p class="publish-sheet-desc" id="timeSheetDesc">选一个快捷出发时间，或拖动滚轮指定今天的时间。</p>
+        <div class="publish-quick" id="timeQuick" role="group" aria-label="快捷出发时间">
+          <button type="button" data-quick="15">15分钟后</button>
+          <button type="button" data-quick="30">30分钟后</button>
+          <button type="button" data-quick="60">1小时后</button>
+        </div>
+        <div class="publish-wheel-card">
+          <div class="publish-wheel-head">
+            <span class="publish-wheel-cap"><i aria-hidden="true"></i>出发</span>
+            <strong class="publish-wheel-out" id="timeSheetValue">现在</strong>
+          </div>
+          <div class="publish-wheel" aria-label="指定时间">
+            <div class="publish-wheel-col" data-wheel="hour" role="spinbutton" aria-label="小时" tabindex="0"></div>
+            <span class="publish-wheel-sep" aria-hidden="true">:</span>
+            <div class="publish-wheel-col" data-wheel="minute" role="spinbutton" aria-label="分钟" tabindex="0"></div>
+          </div>
+        </div>
+        <div class="publish-sheet-foot">
+          <button type="button" class="publish-sheet-cancel" id="timeSheetCancel">取消</button>
+          <button class="sheet-cta" id="timeConfirm" type="button">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <dialog id="publishConfirmDialog" class="publish-confirm" aria-labelledby="publishConfirmTitle" aria-describedby="publishConfirmDesc">
+      <div class="publish-confirm__card">
+        <span class="publish-confirm__kicker"><i aria-hidden="true"></i>即搭快寻</span>
+        <h2 id="publishConfirmTitle">先不发了？</h2>
+        <p id="publishConfirmDesc">当前填写的内容还没有提交，离开后不会保存。</p>
+        <div class="publish-confirm__actions">
+          <button type="button" class="publish-confirm__btn publish-confirm__btn--ghost" id="publishConfirmCancel">继续填写</button>
+          <button type="button" class="publish-confirm__btn publish-confirm__btn--ink" id="publishConfirmOk">离开页面</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="toast" id="publishToast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+
+</html>

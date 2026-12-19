@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fffcf6">
+  <title>匹配结果 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://at.alicdn.com/t/c/font_5257771_w3nkh840ku.css">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/qm-system.css">
+  <link rel="stylesheet" href="./css/qm-result.css">
+  <link rel="stylesheet" href="./css/member-dossier.css">
+  <script defer src="./js/campus-data.js"></script>
+  <script defer src="./js/qm-session.js"></script>
+  <script defer src="./js/match-view.js"></script>
+  <script defer src="./js/member-dossier.js"></script>
+  <script defer src="./js/qm-result.js"></script>
+</head>
+<body class="qm qm--paper gathering">
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></symbol>
+    <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+    <symbol id="i-badge-check" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 0-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+    <symbol id="i-footprints" viewBox="0 0 24 24"><path d="M4 16v-2.38C4 11.5 2.97 10.5 3 8c.03-2.72 1.49-6 4.5-6C9.37 2 10 3.8 10 5.5c0 3.11-2 5.66-2 8.68V16a2 2 0 1 1-4 0"/><path d="M20 20v-2.38c0-2.12 1.03-3.12 1-5.62-.03-2.72-1.49-6-4.5-6C14.63 6 14 7.8 14 9.5c0 3.11 2 5.66 2 8.68V20a2 2 0 1 0 4 0"/><path d="M16 17h4"/><path d="M4 13h4"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+    <symbol id="i-images" viewBox="0 0 24 24"><path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16"/><path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2"/><circle cx="13" cy="7" r="1" fill="currentColor"/><rect x="8" y="2" width="14" height="14" rx="2"/></symbol>
+    <symbol id="i-image-off" viewBox="0 0 24 24"><line x1="2" x2="22" y1="2" y2="22"/><path d="M10.41 10.41a2 2 0 1 1-2.83-2.83"/><line x1="13.5" x2="6" y1="13.5" y2="21"/><line x1="18" x2="21" y1="12" y2="15"/><path d="M3.59 3.59A2 2 0 0 0 3 5v14a2 2 0 0 0 2 2h14c.55 0 1.052-.22 1.41-.59"/><path d="M21 15V5a2 2 0 0 0-2-2H9"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="m15 15 6 6"/><path d="m15 9 6-6"/><path d="M21 16v5h-5"/><path d="M21 8V3h-5"/><path d="M3 16v5h5"/><path d="m3 21 6-6"/><path d="M3 8V3h5"/><path d="M9 9 3 3"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/></symbol>
+    <symbol id="i-thumbs-up" viewBox="0 0 24 24"><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88"/><path d="M7 10v12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-loader" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+  </svg>
+  <main class="qm-shell qm-result" id="resultShell">
+    <header class="qm-bar">
+      <a class="qm-icon-btn" id="resultClose" href="./match.html" aria-label="返回"><i class="iconfont icon-back" aria-hidden="true"></i></a>
+      <span class="qm-bar__title">匹配结果</span>
+      <button class="qm-icon-btn" type="button" popovertarget="matchHistory" aria-label="匹配历史"><i class="iconfont icon-footprint" aria-hidden="true"></i></button>
+      <aside id="matchHistory" popover><h2>匹配历史</h2><p id="recentMatch"></p></aside>
+    </header>
+    <section class="result-hero">
+      <div class="result-heading"><h1 id="resultTitle"></h1><p id="resultSub"></p></div>
+      <div id="matchResult" hidden>
+        <ul id="successMembers" aria-label="匹配到的搭子"></ul>
+      </div>
+      <div class="closed" hidden>
+        <dl id="closedMetrics"></dl>
+        <p id="closedWhy"></p>
+      </div>
+      <div class="result-actions">
+        <button class="primary" id="enterRoom" hidden>进入房间</button>
+        <button id="viewTicket" aria-controls="resultSheet" aria-expanded="false" hidden>查看同行凭据</button>
+        <button class="primary" id="closedPrimary" data-act="retry" hidden>原样再发一次</button>
+        <button class="secondary" id="closedConvert" data-act="convert" hidden>转为活动，继续招募</button>
+        <button id="closedEdit" data-act="edit" hidden>调整时间或人数再发</button>
+        <button id="closedBrowse" data-act="browse" hidden>回附近看看</button>
+        <button id="partialCancel" data-act="cancel" hidden>结束这次匹配</button>
+      </div>
+    </section>
+    <section id="resultSheet" tabindex="-1" hidden>
+      <h2>同行凭据</h2>
+      <dl class="ticket">
+        <div><dt>标题</dt><dd id="successTitle"></dd></div>
+        <div><dt>时间</dt><dd id="successStart"></dd></div>
+        <div><dt>集合点</dt><dd id="successMeet"></dd></div>
+        <div><dt>目的地</dt><dd id="successTo"></dd></div>
+      </dl>
+      <h2>同行成员</h2><ul id="successPeopleList"></ul><p id="successPeopleEmpty" hidden>暂时没有其他成员加入</p>
+      <p>集合安排以房间内为准。出发前请核对同行同学的学号后四位，见面后再确认到场。</p>
+      <button class="primary" data-act="room">进入房间</button>
+      <button data-act="browse" id="moreMatches">再看看附近急寻</button>
+    </section>
+  </main>
+  <div class="qm-toast" role="status"></div>
+  <dialog class="member-drawer" id="memberDrawer" aria-labelledby="memberDrawerTitle">
+    <header class="dossier-chrome" id="dossierChrome">
+      <div class="dossier-chrome__bar">
+        <div class="dossier-chrome__heading">
+          <h2 id="memberDrawerTitle" tabindex="-1">搭子档案<span class="dossier-sr" id="drawerPersonName"></span></h2>
+          <span class="dossier-bar-tag" id="drawerModeTag"></span>
+        </div>
+        <button type="button" class="dossier-close" id="drawerClose" aria-label="关闭搭子档案"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>
+      </div>
+    </header>
+    <div class="member-drawer__scroll" id="memberDrawerContent" tabindex="-1"></div>
+    <button type="button" class="dossier-top" id="drawerTop" aria-label="回到档案顶部"><svg class="ic" aria-hidden="true"><use href="#i-arrow-up"></use></svg></button>
+  </dialog>
+  <dialog class="photo-viewer" id="photoViewer" aria-label="真实照片">
+    <header class="photo-viewer__bar">
+      <span class="photo-viewer__label"><svg class="ic" aria-hidden="true"><use href="#i-images"></use></svg>真实照片</span>
+      <button type="button" class="photo-viewer__close" id="photoClose" aria-label="关闭照片"><svg class="ic" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </header>
+    <div class="photo-viewer__stage" id="photoStageWrap">
+      <button type="button" class="photo-viewer__nav photo-viewer__nav--prev" id="photoPrev" aria-label="上一张照片"><svg class="ic" aria-hidden="true"><use href="#i-chevron-left"></use></svg></button>
+      <img id="photoStage" alt="" decoding="async" draggable="false">
+      <button type="button" class="photo-viewer__nav photo-viewer__nav--next" id="photoNext" aria-label="下一张照片"><svg class="ic" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+      <p class="photo-viewer__error" id="photoError" hidden>这张照片加载失败了，试试其他照片。</p>
+    </div>
+    <footer class="photo-viewer__foot">
+      <div class="photo-viewer__dots" id="photoDots" role="group" aria-label="照片进度"></div>
+      <p id="photoCaption" aria-live="polite" aria-atomic="true"></p>
+    </footer>
+  </dialog>
+</body>
+</html>

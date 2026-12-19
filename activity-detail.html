@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="dsh-design" content="web 390x844">
+  <meta name="theme-color" content="#FDFCF9">
+  <meta name="description" content="即搭活动详情：查看活动时间、集合地、目的地、发起人与参与要求，和同频的人一起出发。">
+  <title>活动详情 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://at.alicdn.com/t/c/font_5257771_w3nkh840ku.css">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/like-jelly.css">
+  <link rel="stylesheet" href="./css/match.css">
+  <link rel="stylesheet" href="./css/jida-share.css">
+  <link rel="stylesheet" href="./css/activity-detail.css">
+  <script defer src="./js/discover-data.js"></script>
+  <script defer src="./js/jida-share.js"></script>
+  <script defer src="./js/activity-detail.js"></script>
+  <script defer src="./js/activity-detail-motion.js"></script>
+</head>
+
+<body class="ad-page">
+  <svg class="ad-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="ad-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></symbol>
+  </svg>
+
+  <main class="ad-app" id="adApp" aria-label="活动详情">
+    <header class="ad-topbar" id="adTopbar">
+      <div class="ad-topbar__inner">
+        <a class="ad-topbtn ad-back" id="adBack" href="./discover.html" aria-label="返回活动列表"><i class="iconfont icon-back" aria-hidden="true"></i></a>
+        <span class="ad-topbar__heading">活动详情</span>
+        <button class="ad-topbtn ad-share" id="adShare" type="button" aria-label="分享活动"><i class="iconfont icon-fenxiang" aria-hidden="true"></i></button>
+      </div>
+    </header>
+
+    <section class="ad-state" id="adState" hidden>
+      <span class="ad-state__art" aria-hidden="true"><i class="iconfont icon-huodong"></i></span>
+      <h1>这场活动暂时找不到</h1>
+      <p>它可能已经下线，或者链接里的活动编号不正确。</p>
+      <a class="ad-state__link" href="./discover.html">回到活动列表</a>
+    </section>
+
+    <div id="adContent">
+      <section class="ad-hero" id="adHero" aria-label="活动封面">
+        <div class="ad-hero__media" id="adHeroMedia">
+          <img class="ad-hero__img" id="adHeroImg" src="./assets/discover/autumn-hike-960.webp" alt="秋日红叶掩映的林间步道，栖霞山拼车看枫叶活动封面" width="960" height="540" decoding="async" fetchpriority="high">
+        </div>
+      </section>
+
+      <article class="ad-poster">
+        <header class="ad-title-sheet" id="adTitleSheet">
+          <div class="ad-meta-row">
+            <div class="ad-meta-left">
+              <span class="ad-cat" id="adCategory">出行</span>
+            </div>
+            <span class="ad-status is-matching" id="adStatus">匹配中</span>
+          </div>
+          <h1 class="ad-title" id="adTitle">栖霞山看枫叶 · 周日拼车往返</h1>
+
+          <div class="match-host ad-host">
+            <img id="adHostAvatar" src="./assets/discover/avatar-east.webp" alt="陈屿 头像" width="42" height="42" decoding="async">
+            <div class="match-host-copy">
+              <div class="match-host-name"><b id="adHostName">陈屿</b><span class="level-badge"><i class="iconfont icon-guanfangbanben" aria-hidden="true"></i><span id="adHostLevel">Lv.4</span></span></div>
+              <div class="match-school" id="adHostSchool">仙林校区木叶沁学院</div>
+            </div>
+            <span class="match-verified" role="img" aria-label="学生认证"><i class="iconfont icon-shidirenzheng" aria-hidden="true"></i>学生认证</span>
+          </div>
+
+          <div class="ad-party" id="adParty">
+            <div class="ad-seat-copy">
+              <span class="ad-seat-count" id="adSeatCount">已报名 <b>2</b>/4 人</span>
+              <span class="ad-seat-rest" id="adSeatRest">还差 2 人</span>
+            </div>
+            <div class="ad-avatars" id="adAvatars" role="img" aria-label="已报名成员头像">
+              <img src="./assets/discover/avatar-east.webp" alt="" width="28" height="28" loading="lazy" decoding="async">
+              <img src="./assets/discover/avatar-west.webp" alt="" width="28" height="28" loading="lazy" decoding="async">
+            </div>
+            <span class="ad-stamp" id="adStamp" aria-hidden="true">已报名</span>
+          </div>
+          <div class="ad-meter" id="adMeter" role="progressbar" aria-label="报名进度：已报名 2 / 4 人" aria-valuemin="0" aria-valuemax="4" aria-valuenow="2"></div>
+        </header>
+
+        <section class="ad-ticket-wrap ad-reveal" aria-label="出发行程">
+          <div class="ad-ticket" id="adTicket" data-comp="magic-card">
+            <i class="ad-ticket__edge" aria-hidden="true"></i>
+            <div class="ad-ticket__in">
+              <i class="ad-ticket__spot" aria-hidden="true"></i>
+              <div class="ad-ticket__top">
+                <span class="ad-ticket__kicker"><i class="iconfont icon-huodong" aria-hidden="true"></i>出发行程</span>
+                <span class="ad-ticket__date" id="adTicketDate">12月20日 · 周日</span>
+              </div>
+              <div class="ad-ticket__times">
+                <div class="ad-time-block">
+                  <small>开始</small>
+                  <strong id="adStart">08:30</strong>
+                  <span id="adStartDate">12月20日 周日</span>
+                </div>
+                <div class="ad-time-line" aria-hidden="true">
+                  <i></i><span id="adDuration">约 7 小时</span><i></i>
+                </div>
+                <div class="ad-time-block ad-time-block--end">
+                  <small>结束</small>
+                  <strong id="adEnd">15:30</strong>
+                  <span id="adEndDate">当天结束</span>
+                </div>
+              </div>
+              <div class="ad-ticket__route" id="adRoute">
+                <div class="ad-stop">
+                  <span class="ad-stop__dot ad-stop__dot--meet" aria-hidden="true"><i class="iconfont icon-location"></i></span>
+                  <div class="ad-stop__copy"><small>集合地</small><strong id="adMeet">仙林校区南门</strong></div>
+                </div>
+                <div class="ad-stop">
+                  <span class="ad-stop__dot ad-stop__dot--dest" aria-hidden="true"><i class="iconfont icon-dingwei"></i></span>
+                  <div class="ad-stop__copy"><small>目的地</small><strong id="adDest">栖霞山风景区</strong></div>
+                </div>
+              </div>
+              <div class="ad-ticket__foot">
+                <span><i class="iconfont icon-location" aria-hidden="true"></i>提前 10 分钟到达集合点</span>
+                <span class="ad-ticket__code" aria-hidden="true">JIDA · ADMIT ONE</span>
+              </div>
+            </div>
+          </div>
+          <i class="ad-notch ad-notch--left" aria-hidden="true"></i>
+          <i class="ad-notch ad-notch--right" aria-hidden="true"></i>
+        </section>
+
+        <section class="ad-section ad-story ad-reveal" aria-labelledby="adStoryTitle">
+          <div class="ad-section__head">
+            <h2 id="adStoryTitle">活动介绍</h2>
+            <span class="ad-section__line" aria-hidden="true"></span>
+          </div>
+          <p class="ad-description" id="adDescription">从仙林校区南门出发，车程约 40 分钟。到景区后沿主环线慢慢走，打卡红叶大道，中途随时停。全程以轻松散步为主，新手也能跟上。</p>
+          <div class="ad-tags" id="adTags" aria-label="活动关键词"></div>
+        </section>
+
+        <section class="ad-notes ad-reveal" aria-labelledby="adNotesTitle">
+          <div class="ad-section__head">
+            <h2 id="adNotesTitle">行前须知</h2>
+            <span class="ad-section__line" aria-hidden="true"></span>
+          </div>
+          <div class="ad-notes-grid">
+            <div class="ad-note-item">
+              <span class="ad-note-icon" aria-hidden="true"><i class="iconfont icon-friend"></i></span>
+              <div><small>性别要求</small><strong id="adGender">不限</strong></div>
+            </div>
+            <div class="ad-note-item">
+              <span class="ad-note-icon" aria-hidden="true"><i class="iconfont icon-guanfangbanben"></i></span>
+              <div><small>信誉积分</small><strong id="adCredit">不限</strong></div>
+            </div>
+          </div>
+          <div class="ad-note-remark" id="adRemarkBox">
+            <span class="ad-note-icon" aria-hidden="true"><i class="iconfont icon-huodong"></i></span>
+            <div><small>发起人备注</small><p id="adRemark">山里信号一般，出发前会在活动房间同步车牌与位置。</p></div>
+          </div>
+        </section>
+
+        <p class="ad-tip ad-reveal"><i class="iconfont icon-shidirenzheng" aria-hidden="true"></i><span>请在公共地点集合，出发前与发起人确认时间、地点与同行细节，注意出行安全。</span></p>
+
+        <section class="ad-companions ad-reveal" aria-labelledby="adCompanionsTitle">
+          <div class="ad-section__head">
+            <h2 id="adCompanionsTitle">同行伙伴</h2>
+            <span class="ad-section__line" aria-hidden="true"></span>
+            <span class="ad-companions__count" id="adCompanionsCount"></span>
+          </div>
+          <div class="ad-companions__grid" id="adCompanions" role="list" aria-label="已报名同行伙伴"></div>
+        </section>
+
+        <section class="ad-related ad-reveal" aria-labelledby="adRelatedTitle">
+          <div class="ad-section__head">
+            <h2 id="adRelatedTitle">同类活动</h2>
+            <a href="./discover.html">查看更多<i class="iconfont icon-right" aria-hidden="true"></i></a>
+          </div>
+          <div class="ad-related__rail" id="adRelated"></div>
+        </section>
+      </article>
+    </div>
+
+    <dialog class="ad-photo-dialog" id="photoDialog" aria-label="活动封面大图">
+      <button class="ad-photo-close" id="photoClose" type="button" aria-label="关闭大图">×</button>
+      <figure>
+        <img id="photoFull" src="./assets/discover/autumn-hike-960.webp" alt="" decoding="async">
+        <figcaption id="photoCaption"></figcaption>
+      </figure>
+    </dialog>
+
+    <dialog class="jida-share-sheet share-sheet" id="shareSheet" aria-labelledby="shareTitle">
+      <div class="share-panel">
+        <header class="share-head">
+          <div>
+            <h2 id="shareTitle">分享活动</h2>
+            <p id="shareSubtitle">把这场活动发给想一起去的搭子</p>
+          </div>
+          <button class="sheet-close" id="shareClose" type="button" aria-label="关闭分享">×</button>
+        </header>
+        <div class="share-body">
+          <div class="share-activity">
+            <span class="share-activity-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><use href="#ad-compass"></use></svg></span>
+            <div class="share-activity-copy">
+              <strong id="shareActivityTitle"></strong>
+              <span id="shareActivityMeta"></span>
+            </div>
+          </div>
+          <label class="share-link-label" for="shareLinkInput">活动链接</label>
+          <div class="share-link-row">
+            <input id="shareLinkInput" type="text" readonly inputmode="url" spellcheck="false" autocomplete="off">
+            <button type="button" class="ds-btn ds-btn--ink share-copy" id="shareCopy">复制链接</button>
+          </div>
+          <p class="share-hint" id="shareHint">复制后发送给同学即可。</p>
+        </div>
+        <footer class="share-foot"><button type="button" class="ds-btn ds-btn--ghost" id="shareDone">关闭</button></footer>
+      </div>
+    </dialog>
+
+    <div class="ad-actionbar" id="adActionbar" role="region" aria-label="收藏与报名">
+      <div class="ad-actionbar__inner">
+        <label class="c-like-jelly ad-favorite" data-comp="like-jelly">
+          <input type="checkbox" id="adSave" aria-label="收藏活动">
+          <span class="lj-btn"><svg class="lj-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.86 5.8 6.4.93-4.63 4.51 1.09 6.37L12 17.2l-5.72 3.01 1.09-6.37L2.74 9.33l6.4-.93L12 2.6Z"></path></svg></span>
+          <span class="lj-ring" aria-hidden="true"></span>
+          <span class="lj-burst" aria-hidden="true">
+            <i style="--a:0deg"></i><i style="--a:45deg"></i><i style="--a:90deg"></i><i style="--a:135deg"></i>
+            <i style="--a:180deg"></i><i style="--a:225deg"></i><i style="--a:270deg"></i><i style="--a:315deg"></i>
+          </span>
+        </label>
+        <button class="ad-primary" id="adApply" type="button" data-magnetic><span class="ad-primary__label" id="adApplyLabel">立即报名</span><span class="ad-primary__shine" aria-hidden="true"></span></button>
+      </div>
+    </div>
+
+    <dialog class="ad-cancel-dialog" id="adCancelDialog" aria-labelledby="adCancelTitle" aria-describedby="adCancelDesc">
+      <div class="ad-cancel-panel">
+        <span class="ad-cancel-kicker" id="adCancelKicker">取消报名</span>
+        <h2 id="adCancelTitle">确认取消报名？</h2>
+        <p id="adCancelDesc"></p>
+        <p class="ad-cancel-credit" id="adCancelCredit" hidden></p>
+        <div class="ad-cancel-actions">
+          <button type="button" class="ad-cancel-btn ad-cancel-btn--keep" id="adCancelKeep">再想想</button>
+          <button type="button" class="ad-cancel-btn ad-cancel-btn--confirm" id="adCancelConfirm">确认取消</button>
+        </div>
+      </div>
+    </dialog>
+
+    <div class="ad-toast" id="adToast" role="status" aria-live="polite"></div>
+  </main>
+
+  <noscript>
+    <div class="ad-noscript">
+      <strong>需要开启 JavaScript 才能查看活动详情</strong>
+      <p>开启后可以查看完整活动信息、收藏、报名和分享。也可以先<a href="./discover.html">回到活动列表</a>。</p>
+    </div>
+  </noscript>
+</body>
+
+</html>

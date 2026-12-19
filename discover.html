@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F2E9">
+  <meta name="description" content="即搭活动发现：发现正在招募的校园活动，按状态、附近和时间筛选，找到同频的人一起出发。">
+  <title>活动发现 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="./assets/discover/autumn-hike-960.webp" fetchpriority="high">
+  <link rel="stylesheet" href="https://at.alicdn.com/t/c/font_5257771_w3nkh840ku.css">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./vendor/swiper/swiper-bundle.min.css">
+  <link rel="stylesheet" href="./vendor/flatpickr/flatpickr.min.css">
+  <link rel="stylesheet" href="./css/like-jelly.css">
+  <link rel="stylesheet" href="./css/match.css">
+  <link rel="stylesheet" href="./css/jida-share.css">
+  <link rel="stylesheet" href="./css/discover.css">
+  <link rel="stylesheet" href="./css/discover-motion.css">
+  <noscript><link rel="stylesheet" href="./css/discover-noscript.css"></noscript>
+  <script defer src="./vendor/swiper/swiper-bundle.min.js"></script>
+  <script defer src="./vendor/flatpickr/flatpickr.min.js"></script>
+  <script defer src="./vendor/flatpickr/zh.js"></script>
+  <script defer src="./js/discover-data.js"></script>
+  <script defer src="./js/jida-share.js"></script>
+  <script defer src="./js/discover.js"></script>
+  <script defer src="./js/discover-carousel.js"></script>
+  <script defer src="./js/discover-motion.js"></script>
+</head>
+
+<body class="discover-page">
+  <svg class="discover-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="d-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="d-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.9"/></symbol>
+    <symbol id="d-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.4 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.4 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="d-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="d-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></symbol>
+  </svg>
+
+  <main class="app discover-app" id="discoverApp" aria-label="活动发现">
+    <header class="topbar discover-topbar" id="discoverTopbar">
+      <h1 class="discover-title">活动</h1>
+      <a class="discover-search discover-search-link" id="discoverSearchLink" href="./search.html?from=discover" aria-label="搜索活动、搭子、目的地">
+        <span class="discover-search-field">
+          <i class="iconfont icon-sousuo" aria-hidden="true"></i>
+          <span class="discover-search-placeholder">活动、搭子、目的地</span>
+          <span class="discover-search-go" aria-hidden="true"><i class="iconfont icon-right"></i></span>
+        </span>
+      </a>
+      <a class="discover-publish" href="./activity.html?from=discover" aria-label="发布活动" title="发布活动"><svg class="publish-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></a>
+    </header>
+
+    <section class="hero-carousel swiper" id="heroCarousel" data-carousel aria-roledescription="carousel" aria-label="精选活动" data-autoplay="6500" tabindex="0">
+      <div class="hero-track swiper-wrapper" data-carousel-track>
+        <!-- 无脚本或脚本失败时仍可阅读的本周封面，启用脚本后由 discover.js 替换为完整轮播 -->
+        <article class="hero-slide swiper-slide" data-hero-id="autumn-hike" data-title="栖霞山看枫叶 · 周日拼车往返">
+          <div class="hero-media">
+            <picture>
+              <img src="./assets/discover/autumn-hike-960.webp" alt="秋日红叶掩映的林间步道，栖霞山拼车看枫叶活动封面" width="960" height="540" style="object-position:50% 46%" fetchpriority="high" decoding="async">
+            </picture>
+          </div>
+          <span class="hero-scrim" aria-hidden="true"></span>
+          <span class="hero-cat">出行 · 周末远足</span>
+          <div class="hero-content">
+            <h2 class="hero-title">栖霞山看枫叶 · 周日拼车往返</h2>
+            <p class="hero-desc">陈屿开车往返，想找两位同学一起，路上有伴，也能帮忙看导航。</p>
+          </div>
+          <a class="hero-cta" href="#activityList"><span>查看活动</span><svg class="ico" aria-hidden="true"><use href="#d-arrow"></use></svg></a>
+        </article>
+      </div>
+      <div class="hero-dots" data-carousel-dots role="group" aria-label="切换精选活动"></div>
+      <button class="hero-pause" type="button" data-carousel-toggle aria-pressed="false" aria-label="暂停自动轮播">暂停轮播</button>
+      <p class="sr-only" aria-live="polite" data-carousel-live></p>
+    </section>
+
+    <div class="filter-dock" id="filterDock" role="region" aria-label="活动分类与筛选">
+        <div class="category-tabs" id="categoryTabs" role="group" aria-label="活动分类"></div>
+        <div class="filter-row">
+          <div class="filter-tools" role="group" aria-label="活动筛选条件">
+          <div class="filter-control">
+            <button class="filter-btn" id="statusToggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="statusMenu" aria-label="状态：全部状态">
+              <span class="filter-key">状态</span><span class="filter-val" id="statusLabel">全部状态</span><span class="filter-caret" aria-hidden="true"></span>
+            </button>
+            <div class="filter-menu" id="statusMenu" role="listbox" aria-label="活动状态" hidden>
+              <button type="button" class="filter-option" role="option" data-filter="status" data-value="all" aria-selected="true"><span>全部状态</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="status" data-value="matching" aria-selected="false"><span>匹配中</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="status" data-value="talking" aria-selected="false"><span>可候补</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="status" data-value="ongoing" aria-selected="false"><span>进行中</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="status" data-value="ended" aria-selected="false"><span>已结束</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+            </div>
+          </div>
+          <div class="filter-control">
+            <button class="filter-btn" id="distanceToggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="distanceMenu" aria-label="附近：不限">
+              <span class="filter-key">附近</span><span class="filter-val" id="distanceLabel">不限</span><span class="filter-caret" aria-hidden="true"></span>
+            </button>
+            <div class="filter-menu" id="distanceMenu" role="listbox" aria-label="附近范围" hidden>
+              <button type="button" class="filter-option" role="option" data-filter="distance" data-value="all" aria-selected="true"><span>不限</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="distance" data-value="1" aria-selected="false"><span>1km</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="distance" data-value="3" aria-selected="false"><span>3km</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="distance" data-value="5" aria-selected="false"><span>5km</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+            </div>
+          </div>
+          <div class="filter-control filter-control--time">
+            <button class="filter-btn" id="timeToggle" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="timeMenu" aria-label="时间：近一周">
+              <span class="filter-key">时间</span><span class="filter-val" id="timeLabel">近一周</span><span class="filter-caret" aria-hidden="true"></span>
+            </button>
+            <div class="filter-menu" id="timeMenu" role="listbox" aria-label="活动时间" hidden>
+              <button type="button" class="filter-option" role="option" data-filter="time" data-value="day" aria-selected="false"><span>近一天</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="time" data-value="week" aria-selected="true"><span>近一周</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+              <button type="button" class="filter-option" role="option" data-filter="time" data-value="custom" aria-selected="false"><span>自定义</span><svg class="ico" aria-hidden="true"><use href="#d-check"></use></svg></button>
+            </div>
+          </div>
+          </div>
+          <p class="filter-active-summary" id="filterActiveSummary" hidden></p>
+        </div>
+    </div>
+    <section class="discover-controls" aria-label="活动列表概况">
+      <div class="list-summary">
+        <span id="resultCount" role="status" aria-live="polite">共 12 场活动</span>
+        <span class="list-order">按时间从近到远</span>
+      </div>
+    </section>
+
+    <section class="activity-list" id="activityList" aria-label="活动列表" aria-live="polite"></section>
+
+    <div class="empty-state" id="emptyState" hidden>
+      <span class="empty-state__art" aria-hidden="true"><svg class="ico"><use href="#d-compass"></use></svg></span>
+      <h2 id="emptyTitle">暂时没有符合条件的活动</h2>
+      <p id="emptyCopy">换个分类或放宽筛选条件，也可以自己发布一场活动。</p>
+      <div class="empty-state__actions">
+        <button class="ds-btn ds-btn--ink" id="emptyReset" type="button">清空筛选</button>
+        <a class="ds-btn ds-btn--ghost" href="./activity.html?from=discover">发布活动</a>
+      </div>
+    </div>
+    <p class="list-end" id="listEnd" hidden><span>已经到底啦</span></p>
+
+    <nav class="tabbar jida-nav" aria-label="主导航">
+      <a class="tab" href="./index.html"><span class="tab-icon" aria-hidden="true"><i class="iconfont icon-shouye2"></i></span><small>首页</small></a>
+      <a class="tab active" href="./discover.html" aria-current="page"><span class="tab-icon" aria-hidden="true"><i class="iconfont icon-shouye"></i></span><small>活动</small></a>
+      <a class="tab match" href="./match.html"><span class="tab-icon" aria-hidden="true"><i class="iconfont icon-shandian1"></i></span><small>快匹配</small></a>
+      <button class="tab" type="button" data-demo-tab="消息"><span class="tab-icon" aria-hidden="true"><i class="iconfont icon-liaotian"></i><span class="tab-dot"></span></span><small>消息</small></button>
+      <button class="tab" type="button" data-demo-tab="我的"><span class="tab-icon" aria-hidden="true"><i class="iconfont icon-wode1"></i></span><small>我的</small></button>
+    </nav>
+
+    <dialog class="discover-sheet time-sheet" id="timeSheet" aria-labelledby="timeSheetTitle" aria-describedby="timeSheetDesc">
+      <div class="time-panel">
+        <header class="time-head">
+          <div>
+            <h2 id="timeSheetTitle">选择日期</h2>
+            <p id="timeSheetDesc">选择开始和结束日期，只看这段时间内的活动</p>
+          </div>
+          <button class="sheet-close" id="timeClose" type="button" aria-label="关闭日期选择">×</button>
+        </header>
+        <div class="time-calendar" id="customCalendar"></div>
+        <p class="time-selected" id="timeSelected">还没有选择日期</p>
+        <footer class="time-foot">
+          <button type="button" class="ds-btn ds-btn--ghost" id="timeClear">清空</button>
+          <button type="button" class="ds-btn ds-btn--ink" id="timeApply" disabled>确定</button>
+        </footer>
+      </div>
+    </dialog>
+
+    <dialog class="jida-share-sheet share-sheet" id="shareSheet" aria-labelledby="shareTitle">
+      <div class="share-panel">
+        <header class="share-head">
+          <div>
+            <h2 id="shareTitle">分享活动</h2>
+            <p id="shareSubtitle">把这场活动发给想一起去的搭子</p>
+          </div>
+          <button class="sheet-close" id="shareClose" type="button" aria-label="关闭分享">×</button>
+        </header>
+        <div class="share-body">
+          <div class="share-activity">
+            <span class="share-activity-icon" aria-hidden="true"><svg class="ico"><use href="#d-compass"></use></svg></span>
+            <div class="share-activity-copy">
+              <strong id="shareActivityTitle"></strong>
+              <span id="shareActivityMeta"></span>
+            </div>
+          </div>
+          <label class="share-link-label" for="shareLinkInput">活动链接</label>
+          <div class="share-link-row">
+            <input id="shareLinkInput" type="text" readonly inputmode="url" spellcheck="false" autocomplete="off">
+            <button type="button" class="ds-btn ds-btn--ink share-copy" id="shareCopy">复制链接</button>
+          </div>
+          <p class="share-hint" id="shareHint">复制后发送给同学即可。</p>
+        </div>
+        <footer class="share-foot"><button type="button" class="ds-btn ds-btn--ghost" id="shareDone">关闭</button></footer>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <noscript>
+    <div class="noscript-note">
+      <strong>当前未开启 JavaScript</strong>
+      <p>开启 JavaScript 后即可体验活动轮播、筛选与报名。</p>
+    </div>
+  </noscript>
+</body>
+
+</html>

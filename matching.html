@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#191c1a">
+  <title>匹配中 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/qm-system.css">
+  <link rel="stylesheet" href="./css/qm-matching.css">
+  <script defer src="./js/campus-data.js"></script>
+  <script defer src="./js/qm-session.js"></script>
+  <script defer src="./js/match-view.js"></script>
+  <script defer src="./js/matching-visual.js"></script>
+  <script defer src="./js/qm-matching.js"></script>
+</head>
+<body class="qm qm--paper live-page" data-mode="fast">
+  <svg class="icon-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  </svg>
+
+  <main class="live-shell" id="liveShell">
+    <section class="live-hero" id="liveHero" aria-label="实时匹配">
+      <div class="live-atmos" aria-hidden="true">
+        <img class="live-photo" id="livePhoto" alt="" decoding="async">
+        <span class="live-veil"></span>
+        <span class="live-aurora live-aurora--lime"></span>
+        <span class="live-aurora live-aurora--coral"></span>
+        <span class="live-spot"></span>
+        <span class="live-grain"></span>
+      </div>
+      <canvas class="live-canvas" id="liveCanvas" aria-hidden="true"></canvas>
+
+      <header class="qm-bar live-bar">
+        <div class="qm-bar__start">
+          <a class="live-bar__btn" id="liveClose" href="./match.html" aria-label="返回">
+            <svg class="ic" aria-hidden="true"><use href="#i-back"></use></svg>
+          </a>
+        </div>
+        <span class="qm-bar__title live-bar__title" id="liveBarTitle">匹配中</span>
+        <div class="qm-bar__end">
+          <a class="live-bar__btn" href="./index.html" aria-label="关闭并返回首页">
+            <svg class="ic" aria-hidden="true"><use href="#i-close"></use></svg>
+          </a>
+        </div>
+      </header>
+
+      <div class="live-stage" id="liveStage">
+        <div class="live-signal" id="liveRadar">
+          <span class="signal-halo" aria-hidden="true"></span>
+          <span class="signal-ring signal-ring--outer" aria-hidden="true"></span>
+          <span class="signal-ring signal-ring--ticks" aria-hidden="true"></span>
+          <span class="signal-ring signal-ring--orbit" aria-hidden="true"></span>
+          <span class="signal-progress" aria-hidden="true"></span>
+          <div class="signal-orb">
+            <span class="orb-sweep" aria-hidden="true"></span>
+            <span class="orb-glint" aria-hidden="true"></span>
+            <div class="signal-copy">
+              <span class="signal-label" id="liveLabel"><i class="signal-dot" aria-hidden="true"></i>剩余匹配时间</span>
+              <strong class="signal-time" id="liveTime" role="timer"></strong>
+            </div>
+          </div>
+          <h2 class="qm-visually-hidden" id="liveMembersTitle">已匹配</h2>
+          <div class="live-stack" id="liveStack"></div>
+        </div>
+      </div>
+
+      <p class="live-status">
+        <i class="live-status__dot" aria-hidden="true"></i>
+        <span id="liveEmpty" aria-live="polite" aria-atomic="true">正在寻找合适的搭子</span>
+      </p>
+    </section>
+
+    <section class="live-sheet" id="liveSheet" aria-label="本次急寻">
+      <div class="live-sheet__inner">
+        <section class="live-core" aria-labelledby="briefTitle">
+          <h1 class="live-title" id="briefTitle"></h1>
+          <dl class="live-facts">
+            <div class="live-fact">
+              <dt>类型</dt>
+              <dd><span class="live-chip" id="briefType"></span></dd>
+            </div>
+            <div class="live-fact">
+              <dt>开始时间</dt>
+              <dd id="briefStart"></dd>
+            </div>
+            <div class="live-fact">
+              <dt>集合地点</dt>
+              <dd id="briefFrom"></dd>
+            </div>
+            <div class="live-fact">
+              <dt>目的地</dt>
+              <dd id="briefTo"></dd>
+            </div>
+          </dl>
+        </section>
+
+        <footer class="live-footer">
+          <button class="live-cancel" type="button" id="liveCancel">取消匹配</button>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <div class="qm-toast" role="status"></div>
+</body>
+</html>

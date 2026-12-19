@@ -1,0 +1,692 @@
+/* ============================================================================
+   JIDA · 活动房间（room.html）· 纸面
+   找人时在墨岩上发信号，成了才落到纸面：这里只有一张凭据和一条对话流。
+   所有样式收敛在 .qm-room 作用域内，只读 qm-system.css 的令牌（不新造颜色、
+   只用 8/12/16/22 圆角、只动 transform/opacity）。
+   ========================================================================== */
+
+/* ---------- 骨架：整屏不滚动，只有对话流内部滚动 -------------------------- */
+
+.qm-room {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100svh;
+  min-height: 0;
+  padding-bottom: 0;
+  overflow: hidden;
+  background: var(--qm-paper);
+}
+
+@supports (height: 100dvh) {
+  .qm-room {
+    height: 100dvh;
+  }
+}
+
+/* 纸面铺开：只发生一次，减速曲线，不弹 */
+.qm-room .room-paper {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  min-height: 0;
+  animation: room-paper-in calc(var(--qm-t-mid) * 1.2) var(--qm-ease-air) both;
+}
+
+@keyframes room-paper-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+/* ---------- 顶栏 ---------------------------------------------------------- */
+
+.qm-room .room-bar {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--home-topbar-height) + var(--safe-top));
+  padding: calc(var(--safe-top) + 4px) var(--qm-gutter) 4px;
+  background: var(--qm-paper);
+}
+
+.qm-room .room-bar .qm-icon-btn {
+  width: 40px;
+  height: 40px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--qm-paper));
+  color: var(--ink);
+}
+
+.qm-room .room-bar .qm-icon-btn:active {
+  background: color-mix(in srgb, var(--ink) 12%, var(--qm-paper));
+}
+
+.qm-room .room-bar__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+.qm-room .room-bar__crest {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--qm-r-xs);
+  object-fit: cover;
+  display: block;
+  background: var(--qm-paper-2);
+  box-shadow: 0 0 0 1px var(--qm-line);
+}
+
+.qm-room .room-bar__title > span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 成员条 -------------------------------------------------------- */
+
+.qm-room .room-crew {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 4px var(--qm-gutter) 12px;
+}
+
+.qm-room .room-crew__list {
+  display: flex;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow: hidden;
+}
+
+.qm-room .room-crew__person {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+.qm-room .room-crew__avatar {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--qm-paper-2);
+  box-shadow: 0 0 0 1px var(--qm-line);
+}
+
+/* 发起者：2px 青柠外环，中间留 2px 纸白 */
+.qm-room .is-host .room-crew__avatar {
+  box-shadow: 0 0 0 2px var(--qm-paper), 0 0 0 4px var(--qm-lime);
+}
+
+.qm-room .room-crew__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qm-room .room-crew__meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 62px;
+  min-width: 0;
+}
+
+.qm-room .room-crew__meta b {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+.qm-room .room-crew__meta em {
+  flex: none;
+  padding: 3px 5px;
+  border-radius: var(--qm-r-xs);
+  background: var(--qm-lime);
+  color: var(--ink);
+  font-style: normal;
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.qm-room .room-crew__count {
+  flex: none;
+  margin: 0;
+  padding-top: 16px;
+  color: var(--qm-muted);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-room .room-crew__count b {
+  color: var(--ink);
+  font-weight: 800;
+}
+
+/* ---------- 凭据卡：纸面上唯一的深色块 ------------------------------------ */
+
+.qm-room .room-ledger {
+  display: grid;
+  gap: 11px;
+  margin: 0 var(--qm-gutter);
+  padding: 15px 16px 14px;
+  border-radius: var(--qm-r-lg);
+  background: var(--qm-rock);
+  color: var(--qm-chalk);
+  box-shadow:
+    inset 0 1px 0 var(--qm-line-dark),
+    0 16px 30px -18px var(--qm-rock);
+}
+
+.qm-room .room-ledger__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+}
+
+.qm-room .room-ledger__label {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: var(--qm-silver);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.qm-room .room-ledger__label > span {
+  color: var(--qm-fog);
+  font-weight: 500;
+}
+
+.qm-room .room-ledger__clock {
+  margin: 0;
+}
+
+.qm-room .room-ledger__clock time {
+  color: var(--qm-chalk);
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-room .room-ledger__fee {
+  text-align: end;
+}
+
+.qm-room .room-ledger__value {
+  margin: 0;
+  color: var(--qm-chalk);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.qm-room .room-ledger__rows {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+}
+
+.qm-room .room-ledger__row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.qm-room .room-ledger__key {
+  color: var(--qm-silver);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.qm-room .room-ledger__val {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  margin: 0;
+  color: var(--qm-chalk);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.qm-room .room-ledger__val > span:not(.room-pin) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 集合点：可点，就地变成输入框 */
+.qm-room .room-meet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin-inline-start: -6px;
+  padding: 4px 7px 4px 6px;
+  border: 0;
+  border-radius: var(--qm-r-xs);
+  background: color-mix(in srgb, var(--qm-chalk) 9%, transparent);
+  color: var(--qm-chalk);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: start;
+  transition: background-color var(--qm-t-fast);
+}
+
+.qm-room .room-meet:active {
+  background: color-mix(in srgb, var(--qm-chalk) 16%, transparent);
+}
+
+.qm-room .room-meet > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.qm-room .room-meet svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: var(--qm-silver);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qm-room .room-meet__field {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--qm-line-dark-strong);
+  border-radius: var(--qm-r-xs);
+  background: color-mix(in srgb, var(--qm-chalk) 10%, transparent);
+  color: var(--qm-chalk);
+  font: inherit;
+  font-size: 16px;
+}
+
+.qm-room .room-pin {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--qm-lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--qm-lime) 22%, transparent);
+}
+
+.qm-room .room-ledger__tear {
+  height: 0;
+  border-top: 1px dashed var(--qm-line-dark-strong);
+}
+
+.qm-room .room-ledger__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qm-room .room-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.qm-room .room-who__key {
+  flex: none;
+  color: var(--qm-silver);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.qm-room .room-who__faces {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qm-room .room-who__faces li {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--qm-rock-3);
+  box-shadow: 0 0 0 2px var(--qm-rock);
+}
+
+.qm-room .room-who__faces li + li {
+  margin-inline-start: -7px;
+}
+
+.qm-room .room-who__faces img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.qm-room .room-who__count {
+  min-width: 0;
+  color: var(--qm-chalk);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 差人 = 还没成，才用珊瑚 */
+.qm-room .room-who__count.is-gap {
+  color: var(--qm-coral);
+}
+
+/* 我到了：次级按钮，描边，不用青柠实心 */
+.qm-room .room-arrive {
+  flex: none;
+  min-height: 38px;
+  padding: 0 15px;
+  border: 1px solid var(--qm-line-dark-strong);
+  border-radius: var(--qm-r-sm);
+  background: transparent;
+  color: var(--qm-chalk);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0;
+  transition: background-color var(--qm-t-fast), border-color var(--qm-t-fast), color var(--qm-t-fast), transform var(--qm-t-press) var(--qm-ease);
+}
+
+.qm-room .room-arrive:active {
+  transform: scale(.97);
+  background: color-mix(in srgb, var(--qm-chalk) 10%, transparent);
+}
+
+.qm-room .room-arrive:disabled {
+  border-color: var(--qm-line-dark);
+  color: color-mix(in srgb, var(--qm-chalk) 46%, transparent);
+}
+
+/* ---------- 对话 ---------------------------------------------------------- */
+
+.qm-room .room-talk {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  padding-top: 10px;
+}
+
+.qm-room .room-log {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  padding: 2px var(--qm-gutter) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.qm-room .room-log::-webkit-scrollbar {
+  display: none;
+}
+
+.qm-room .room-msg {
+  display: grid;
+  gap: 3px;
+  max-width: 82%;
+  justify-items: start;
+}
+
+.qm-room .room-msg.is-me {
+  margin-inline-start: auto;
+  justify-items: end;
+}
+
+.qm-room .room-msg__who {
+  margin: 0;
+  color: var(--qm-muted);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.qm-room .room-msg__bubble {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: var(--qm-r-md) var(--qm-r-md) var(--qm-r-md) var(--qm-r-xs);
+  background: color-mix(in srgb, var(--ink) 5%, var(--qm-paper));
+  color: var(--ink);
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.qm-room .room-msg.is-me .room-msg__bubble {
+  border-radius: var(--qm-r-md) var(--qm-r-md) var(--qm-r-xs) var(--qm-r-md);
+  background: var(--qm-rock);
+  color: var(--qm-chalk);
+}
+
+.qm-room .room-msg__time {
+  margin: 0;
+  color: var(--qm-muted);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-room .room-sys {
+  align-self: center;
+  max-width: 84%;
+  margin: 2px 0;
+  color: var(--qm-muted);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.qm-room .room-empty {
+  align-self: center;
+  margin: auto 0;
+  color: var(--qm-muted);
+  font-size: 12.5px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* 不满一屏时从底部往上长，最新一句贴着输入区 */
+.qm-room .room-log > :first-child {
+  margin-top: auto;
+}
+
+/* 新消息：6px 上浮淡入，只给新节点 */
+.qm-room .room-msg.is-new,
+.qm-room .room-sys.is-new {
+  animation: room-msg-in var(--qm-t-hold) var(--qm-ease-air) both;
+}
+
+@keyframes room-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ---------- 输入区 -------------------------------------------------------- */
+
+.qm-room .room-compose {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px var(--qm-gutter) calc(10px + var(--safe-bottom));
+  border-top: 1px solid var(--qm-line);
+  background: var(--qm-paper);
+}
+
+.qm-room .room-compose input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--qm-r-sm);
+  background: var(--qm-paper-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  transition: background-color var(--qm-t-fast), border-color var(--qm-t-fast);
+}
+
+.qm-room .room-compose input::placeholder {
+  color: var(--qm-muted);
+}
+
+.qm-room .room-compose input:focus {
+  background: var(--qm-card);
+  border-color: var(--qm-line-strong);
+}
+
+.qm-room .room-send {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--qm-rock);
+  color: var(--qm-lime);
+  transition: transform var(--qm-t-press) var(--qm-ease), opacity var(--qm-t-fast);
+}
+
+.qm-room .room-send:active {
+  transform: scale(.94);
+}
+
+.qm-room .room-send:disabled {
+  opacity: .38;
+}
+
+.qm-room .room-send svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- 焦点 ---------------------------------------------------------- */
+
+.qm-room :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.qm-room .room-ledger :focus-visible {
+  outline-color: var(--qm-lime);
+}
+
+/* ---------- 矮屏收紧 ------------------------------------------------------ */
+
+@media (max-height: 720px) {
+  .qm-room .room-crew {
+    padding-bottom: 9px;
+  }
+
+  .qm-room .room-ledger {
+    gap: 9px;
+    padding-block: 12px;
+  }
+
+  .qm-room .room-ledger__clock time {
+    font-size: 25px;
+  }
+
+  .qm-room .room-compose {
+    padding-block: 8px;
+  }
+
+  .qm-room .room-compose input,
+  .qm-room .room-send {
+    height: 42px;
+  }
+}
+
+/* ---------- 动效偏好 ------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  .qm-room .room-paper,
+  .qm-room .room-msg.is-new,
+  .qm-room .room-sys.is-new {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+   修正：浅色页面里不要黑色大卡。集合凭据改为白卡 + 细边，层级交给字号。
+   卡片内部所有颜色都读 --qm-* 令牌，这里就地翻转，不必逐条重写。
+   ========================================================================== */
+
+.qm-room .room-ledger {
+  --qm-chalk: var(--ink);
+  --qm-silver: color-mix(in srgb, var(--ink) 64%, var(--paper));
+  --qm-fog: var(--muted);
+  --qm-line-dark: color-mix(in srgb, var(--ink) 12%, var(--paper));
+  --qm-line-dark-strong: color-mix(in srgb, var(--ink) 22%, var(--paper));
+  background: #fffdfb;
+  color: var(--ink);
+  border: 1px solid var(--qm-line);
+  box-shadow: var(--shadow-card);
+}
+
+.qm-room .room-ledger__clock time {
+  font-weight: 700;
+}

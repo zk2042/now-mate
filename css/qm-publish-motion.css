@@ -1,0 +1,653 @@
+/*
+ * 发布急寻 · JIDA 品牌微交互层
+ * 保留 qm-publish.css 的暖纸、墨岩黑、青柠、珊瑚与轻量表面，不新增卡框、硬阴影或大面积底色。
+ * 流程时间线改写自 DSH Design Studio · assets/motion/timeline-steps.html（Origin UI comp-530，MIT），
+ * 按发布急寻改造成不可点击的三阶段状态指示；路线组件参考 DSH · m-timeline / mp-store 的节点与路径思路；
+ * 时间滚轮参考 DSH · m-wheel 的中央高亮带、渐隐遮罩与选中态反馈。
+ */
+
+/* ---------- 入场与太阳涂鸦 ---------- */
+@keyframes pub-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pub-sun-float {
+
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+
+  50% {
+    transform: translateY(-5px) rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pub-motion-ready .pub-intro {
+    animation: pub-rise-in .5s cubic-bezier(.22, 1, .36, 1) both;
+  }
+
+  .pub-motion-ready .pub-doodle {
+    animation: pub-sun-float 5.2s ease-in-out .25s infinite;
+  }
+
+  .pub-motion-ready .pub-timeline {
+    animation: pub-rise-in .44s cubic-bezier(.22, 1, .36, 1) .06s both;
+  }
+}
+
+/* ---------- 快匹配流程：不可点击的三阶段状态指示 ---------- */
+.pub-timeline {
+  margin: 0 0 var(--publish-section-gap);
+  padding: 2px 0 0;
+}
+
+.pub-timeline__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.pub-timeline__title {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .08em;
+}
+
+.pub-timeline__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.pub-timeline__badge b {
+  color: var(--ink);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pub-timeline__track {
+  position: relative;
+}
+
+.pub-timeline__line {
+  position: absolute;
+  left: 16.6667%;
+  right: 16.6667%;
+  top: 13px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--ink) 13%, transparent), color-mix(in srgb, var(--ink) 18%, transparent));
+  pointer-events: none;
+}
+
+.pub-timeline__steps {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pub-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  cursor: default;
+  user-select: none;
+}
+
+.pub-step__node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--wash);
+  color: var(--muted);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 700;
+  transition: background-color .3s ease, color .3s ease, transform .3s cubic-bezier(.34, 1.56, .64, 1), box-shadow .3s ease;
+}
+
+.pub-step__node em {
+  font-style: normal;
+  line-height: 1;
+}
+
+.pub-step__label {
+  color: var(--muted);
+  font-size: var(--publish-note);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: color .25s ease;
+}
+
+.pub-step.is-current .pub-step__node {
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--lime) 24%, transparent);
+  transform: scale(1.04);
+}
+
+.pub-step.is-current .pub-step__node::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: pub-step-pulse 2.2s cubic-bezier(.2, .6, .4, 1) infinite;
+}
+
+.pub-step.is-current .pub-step__label {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.pub-timeline__note {
+  position: relative;
+  margin: 10px 0 0;
+  padding-left: 11px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.pub-timeline__note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--coral);
+}
+
+@keyframes pub-step-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 58%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--lime) 0%, transparent);
+  }
+}
+
+/* ---------- 主题色小笔画：分组标题圆点与微交互 ---------- */
+.publish-categories legend::before,
+.publish-group__title::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  margin-top: -2px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 14%, transparent);
+}
+
+.publish-group__title::before {
+  background: var(--lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lime) 24%, transparent);
+}
+
+.publish-group:nth-of-type(3) .publish-group__title::before {
+  background: var(--coral);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--coral) 14%, transparent);
+}
+
+.publish-category-items :checked+span {
+  box-shadow: 0 10px 20px -14px rgb(25 28 26 / .45);
+}
+
+.publish-category-items :checked+span i {
+  transition: transform .3s cubic-bezier(.34, 1.56, .64, 1), color .25s ease;
+}
+
+/* 未选分类时点击具体项目：分类区轻轻下沉再回弹，提醒先选分类 */
+.publish-categories.is-nudging .publish-category-items {
+  animation: pub-category-nudge .38s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes pub-category-nudge {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  38% {
+    transform: translateY(4px);
+  }
+
+  72% {
+    transform: translateY(-2px);
+  }
+}
+
+#projectTrigger[data-locked="true"] {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.publish-project:has([aria-expanded=true]) {
+  box-shadow: 0 12px 26px -20px rgb(25 28 26 / .34);
+}
+
+.publish-select-menu,
+.publish-suggest {
+  transform-origin: 50% 0;
+  animation: pub-menu-in .22s cubic-bezier(.22, 1, .36, 1);
+}
+
+.publish-select-menu button {
+  transition: background-color .18s ease, color .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+.publish-suggest button {
+  transition: background-color .18s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes pub-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 分段控件：滑块软弹簧；人数、时间保留原有动效 */
+.publish-seg::before {
+  transition: transform .4s cubic-bezier(.22, 1, .36, 1), box-shadow .25s ease;
+}
+
+.publish-count button,
+.publish-time-trigger {
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
+}
+
+.publish-count button:not(:disabled):active,
+.publish-time-trigger:active {
+  transform: scale(.94);
+}
+
+.publish-time-trigger>i:first-child {
+  color: color-mix(in srgb, var(--coral) 72%, var(--ink));
+}
+
+/* ---------- 封面：软冲印、拖入时轻抬，不加胶带或粗边框 ---------- */
+.publish-cover {
+  transition: background-color .25s ease, box-shadow .28s ease, transform .3s cubic-bezier(.22, 1, .36, 1);
+}
+
+.publish-cover-add i {
+  color: color-mix(in srgb, var(--coral) 72%, var(--ink));
+}
+
+.publish-cover.is-dragging {
+  background: color-mix(in srgb, var(--lime) 24%, var(--pub-mist));
+  transform: scale(1.012);
+}
+
+.publish-cover[data-empty=false] {
+  box-shadow: 0 16px 30px -22px rgb(25 28 26 / .42);
+}
+
+.publish-cover[data-empty=false] label,
+.publish-cover-remove {
+  transition: background-color .2s ease, transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+.publish-cover[data-empty=false] label:active,
+.publish-cover-remove:active {
+  transform: scale(.96);
+}
+
+/* ---------- 目的地 / 集合地：主题色路线标记组件 ---------- */
+.route {
+  position: relative;
+  margin-top: 12px;
+  padding-left: 38px;
+}
+
+.route::before,
+.route .publish-row::before {
+  display: none !important;
+  content: none !important;
+}
+
+.route .publish-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+  gap: var(--publish-gap);
+}
+
+.publish-route-rail {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 26px;
+  pointer-events: none;
+}
+
+.publish-route-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.publish-route-line__base {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 20%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 5;
+}
+
+.publish-route-line__flow {
+  fill: none;
+  stroke: var(--coral);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-dasharray: 2.5 8;
+  opacity: 0;
+  transition: opacity .35s ease;
+  animation: pub-route-flow 2.8s linear infinite;
+}
+
+.route:has(#destination:not(:placeholder-shown)) .publish-route-line__flow,
+.route:has(#meetPoint:not(:placeholder-shown)) .publish-route-line__flow {
+  opacity: .82;
+}
+
+@keyframes pub-route-flow {
+  to {
+    stroke-dashoffset: -10.5;
+  }
+}
+
+.publish-route-pin {
+  position: absolute;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  transition: background-color .3s ease, color .3s ease, transform .35s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.publish-route-pin i {
+  font-size: 14px;
+  line-height: 1;
+}
+
+.publish-route-pin--dest {
+  top: 25%;
+  background: color-mix(in srgb, var(--coral) 22%, var(--pub-cream));
+  color: color-mix(in srgb, var(--ink) 68%, var(--coral));
+}
+
+.publish-route-pin--meet {
+  top: 75%;
+  background: color-mix(in srgb, var(--lime) 62%, var(--pub-cream));
+  color: var(--ink);
+}
+
+.route:has(#destination:not(:placeholder-shown)) .publish-route-pin--dest {
+  background: var(--coral);
+  color: var(--ink);
+}
+
+.route:focus-within .publish-route-pin {
+  transform: translateY(-50%) scale(1.08);
+}
+
+/* ---------- 时间选择面板：m-wheel 风格动态滚轮 ---------- */
+.publish-sheet {
+  position: relative;
+}
+
+.publish-sheet::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 38px;
+  height: 4px;
+  margin-left: -19px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  pointer-events: none;
+}
+
+.publish-sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-right: 68px;
+}
+
+.publish-sheet-head h2 {
+  min-height: 44px;
+  line-height: 44px;
+}
+
+.publish-sheet-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lime) 32%, var(--pub-cream));
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition: background-color .24s ease, transform .26s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.publish-quick {
+  gap: 8px;
+}
+
+.publish-quick button {
+  min-height: 40px;
+  border-radius: 999px;
+  background: var(--wash);
+  color: var(--muted);
+  font-size: var(--publish-note);
+  font-weight: 600;
+  transition: background-color .22s ease, color .22s ease, box-shadow .22s ease, transform .22s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+.publish-quick [aria-pressed=true] {
+  background: color-mix(in srgb, var(--lime) 68%, var(--pub-cream));
+  color: var(--ink);
+  font-weight: 800;
+  box-shadow: 0 8px 18px -12px rgb(25 28 26 / .35);
+}
+
+.publish-wheel {
+  margin-block: 14px 12px;
+}
+
+.publish-wheel::before {
+  inset: auto 7%;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--lime) 24%, var(--pub-cream));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 8px 20px -18px rgb(25 28 26 / .35);
+}
+
+.publish-wheel-col {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 28%, #000 72%, transparent 100%);
+}
+
+.publish-wheel-col button {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: color .2s ease, font-size .2s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+}
+
+.publish-wheel-col button[aria-pressed=true] {
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.publish-wheel-sep {
+  z-index: 1;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.publish-sheet .publish-sheet-close {
+  background: var(--wash);
+}
+
+.publish-sheet .sheet-cta {
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--lime);
+  font-weight: 800;
+  letter-spacing: .02em;
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), background-color .2s ease;
+}
+
+.publish-sheet .sheet-cta:active {
+  transform: scale(.975);
+}
+
+/* ---------- 底部主操作：保留墨色胶囊与青柠闪电 ---------- */
+#publishSubmit {
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, background-color .2s ease;
+}
+
+#publishSubmit:not(:disabled):active {
+  transform: scale(.982);
+}
+
+#publishSubmit i {
+  transition: transform .32s cubic-bezier(.34, 1.56, .64, 1);
+}
+
+#publishSubmit:not(:disabled):hover i {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+#publishError:not(:empty) {
+  animation: pub-error-in .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+@keyframes pub-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- 悬停：只用轻微明暗与位移 ---------- */
+@media (hover: hover) {
+  .publish-category-items label:hover .publish-category-face {
+    transform: translateY(-1px);
+  }
+
+  .publish-category-items label:has(input:checked):hover .publish-category-face {
+    transform: translateY(-1px);
+  }
+
+  .publish-cover[data-empty=true]:hover {
+    background: color-mix(in srgb, var(--lime) 18%, var(--pub-mist));
+  }
+
+  #publishSubmit:not(:disabled):hover {
+    box-shadow: 0 12px 28px rgb(25 28 26 / .18);
+  }
+}
+
+/* ---------- 减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+
+  .pub-motion-ready .pub-intro,
+  .pub-motion-ready .pub-timeline,
+  .pub-step.is-current .pub-step__node::after,
+  .publish-categories.is-nudging .publish-category-items,
+  .publish-route-line__flow,
+  #publishError:not(:empty),
+  .publish-select-menu,
+  .publish-suggest {
+    animation: none !important;
+  }
+
+  .pub-step__node,
+  .pub-step__label,
+  .publish-cover,
+  .publish-cover[data-empty=false] label,
+  .publish-cover-remove,
+  .publish-select-menu button,
+  .publish-suggest button,
+  .publish-quick button,
+  .publish-sheet-value,
+  .publish-wheel-col button,
+  .publish-sheet .sheet-cta,
+  .publish-route-pin,
+  .publish-route-line__flow,
+  #publishSubmit i {
+    transition: none !important;
+  }
+}

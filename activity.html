@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FBF7F1">
+  <meta name="description" content="即搭发起活动：定好时间、地点与人数，把想做的事约成一场见面。">
+  <title>发起活动 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/publish-icons.css">
+  <link rel="stylesheet" href="./css/variables.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/activity.css">
+  <link rel="stylesheet" href="./css/activity-motion.css">
+  <script defer src="./js/activity.js"></script>
+  <script defer src="./js/activity-motion.js"></script>
+</head>
+
+<body class="act-body">
+  <!-- 图标路径来自 Lucide Icons（ISC License），与项目本地 publish-icons.css 同一图标体系 -->
+  <svg class="act-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M8 2v4M16 2v4M3 10h18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 1.9"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.4 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.4 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></symbol>
+  </svg>
+
+  <main class="act-app" id="activityApp">
+    <header class="act-bar">
+      <a class="act-bar__back" id="activityBack" href="./index.html" aria-label="返回上一页">
+        <svg class="act-ico" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+      </a>
+      <h1 class="act-bar__title">发起活动</h1>
+      <button class="act-bar__clear" id="clearActivity" type="button">清空</button>
+    </header>
+
+    <div class="act-layout">
+      <section class="act-hero" aria-labelledby="heroClaim">
+        <div class="act-hero__lead">
+          <span class="act-kicker"><i aria-hidden="true"></i>JIDA INVITATION</span>
+          <p class="act-hero__claim" id="heroClaim">把想做的事，<br><span>约成一场见面。</span></p>
+          <p class="act-hero__desc">定好时间、地点与人数，<br>把同频的人邀请进来。</p>
+        </div>
+
+        <div class="act-stage">
+          <div class="act-invite" id="invitePoster" data-has-cover="false" role="img"
+            aria-label="活动邀请函实时预览，填写下方内容后会同步更新">
+            <div class="act-invite__paper" aria-hidden="true"></div>
+            <div class="act-invite__photo" aria-hidden="true">
+              <img id="posterCover"
+                src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                alt="" decoding="async">
+            </div>
+            <div class="act-invite__scrim" aria-hidden="true"></div>
+            <div class="act-invite__wash" aria-hidden="true"></div>
+
+            <!-- 手绘邮戳：米白纸面上的一枚珊瑚印，不使用品牌色徽章 -->
+            <svg class="act-invite__postmark" viewBox="0 0 140 112" aria-hidden="true" focusable="false">
+              <g fill="none" stroke="currentColor" stroke-linecap="round">
+                <path d="M5 43c14-7 21 6 35-1s16-5 22 0" stroke-width="1.8" opacity=".72"/>
+                <path d="M2 57c14-6 22 6 36-1s15-4 21 1" stroke-width="1.3" opacity=".48"/>
+                <path d="M9 70c11-5 18 4 28-1" stroke-width="1.2" opacity=".38"/>
+                <circle cx="96" cy="56" r="38" stroke-width="2.4" opacity=".88"/>
+                <circle cx="96" cy="56" r="31.5" stroke-width="1.2" stroke-dasharray="2.5 3.8" opacity=".72"/>
+                <path d="M84 39c1.8-4.3 5.4-4.8 7.3-.7M100.5 38c1.3-3.1 4.2-3.3 5.6-.4" stroke-width="1.4" opacity=".7"/>
+              </g>
+              <text x="96" y="59" text-anchor="middle" font-size="14.5" font-weight="800" letter-spacing="1.2" fill="currentColor">一起出发</text>
+              <text x="96" y="73" text-anchor="middle" font-size="7.2" font-weight="700" letter-spacing="1.5" fill="currentColor" opacity=".82">MEET &amp; GO</text>
+              <path d="M96 78.5l1.35 2.9 3.15.35-2.35 2.15.65 3.1-2.8-1.6-2.8 1.6.65-3.1-2.35-2.15 3.15-.35z" fill="currentColor" opacity=".78"/>
+            </svg>
+
+            <div class="act-invite__content">
+              <div class="act-invite__head">
+                <p class="act-invite__title" id="posterTitle">把想做的事，<br>约成一场见面。</p>
+                <div class="act-invite__eyebrow"><i aria-hidden="true"></i><span id="posterKicker">活动邀请函</span></div>
+              </div>
+              <div class="act-invite__meta">
+                <span class="act-invite__row">
+                  <svg class="act-ico" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                  <span id="posterWhen">时间待定</span>
+                </span>
+                <span class="act-invite__row">
+                  <svg class="act-ico" aria-hidden="true"><use href="#i-pin"></use></svg>
+                  <span id="posterWhere">地点待定</span>
+                </span>
+                <span class="act-invite__row">
+                  <svg class="act-ico" aria-hidden="true"><use href="#i-users"></use></svg>
+                  <span id="posterCapacity">10 人</span>
+                </span>
+              </div>
+            </div>
+            <div class="act-invite__glare" aria-hidden="true"></div>
+            <span class="act-invite__sheen" aria-hidden="true"></span>
+          </div>
+        </div>
+      </section>
+
+      <section class="act-flow" aria-label="活动发起流程">
+        <div class="act-flow__head">
+          <span class="act-flow__title">发起流程</span>
+          <span class="act-flow__badge">当前 <b>1</b> / 3</span>
+        </div>
+        <div class="act-flow__track-wrap">
+          <span class="act-flow__line" aria-hidden="true"></span>
+          <ol class="act-flow__steps">
+            <li class="act-step is-current" aria-current="step">
+              <span class="act-step__node"><em>1</em></span>
+              <span class="act-step__label">填写活动</span>
+            </li>
+            <li class="act-step">
+              <span class="act-step__node"><em>2</em></span>
+              <span class="act-step__label">提交审核</span>
+            </li>
+            <li class="act-step">
+              <span class="act-step__node"><em>3</em></span>
+              <span class="act-step__label">开放招募</span>
+            </li>
+          </ol>
+        </div>
+        <p class="act-flow__note">提交后进入审核，通过后才会出现在活动列表。</p>
+      </section>
+
+      <div class="workspace">
+        <div class="act-scroll" id="formScroll">
+          <form class="act-form" id="activityForm" novalidate>
+            <section class="act-section" id="sectionTheme" aria-labelledby="themeHeading">
+              <header class="act-section__head">
+                <span class="act-section__no" aria-hidden="true">01</span>
+                <div class="act-section__copy">
+                  <h2 id="themeHeading">先定个主题</h2>
+                  <p>选好分类，再挑一个具体项目</p>
+                </div>
+                <span class="act-section__flag">必填</span>
+              </header>
+
+              <fieldset class="act-cats" id="categoryFieldset" aria-label="活动分类">
+                <div class="act-cats__grid" id="categoryOptions"></div>
+                <p class="act-error" id="categoryError" role="alert"></p>
+              </fieldset>
+
+              <div class="act-project" id="projectBox">
+                <span class="act-project__label" id="projectLabel">具体项目 <i class="act-req" aria-hidden="true">*</i></span>
+                <input id="project" name="project" type="hidden">
+                <div class="act-select">
+                  <button id="projectTrigger" class="act-select__trigger" type="button"
+                    aria-labelledby="projectLabel projectValue" aria-haspopup="listbox" aria-expanded="false"
+                    aria-controls="projectChoices" aria-describedby="projectError" disabled>
+                    <span id="projectValue">请先选择分类</span>
+                    <svg class="act-ico act-select__chev" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+                  </button>
+                  <div id="projectChoices" class="publish-select-menu" role="listbox" aria-labelledby="projectLabel" hidden></div>
+                </div>
+              </div>
+              <p class="act-error" id="projectError" role="alert"></p>
+            </section>
+
+            <section class="act-section" id="sectionStory" aria-labelledby="storyHeading">
+              <header class="act-section__head">
+                <span class="act-section__no" aria-hidden="true">02</span>
+                <div class="act-section__copy">
+                  <h2 id="storyHeading">写下这场期待</h2>
+                  <p>标题抓人一点，描述把玩法说清楚</p>
+                </div>
+                <span class="act-section__flag">必填</span>
+              </header>
+
+              <div class="act-field">
+                <div class="act-label-row">
+                  <label class="act-label" for="activityTitle">活动标题 <i class="act-req" aria-hidden="true">*</i></label>
+                  <span class="act-counter" id="titleCounter" aria-hidden="true">0/40</span>
+                </div>
+                <input id="activityTitle" name="title" class="act-line-input" type="text" maxlength="40"
+                  placeholder="给这场活动起个让人想报名的名字" autocomplete="off" required aria-describedby="titleError">
+                <p class="act-error" id="titleError" role="alert"></p>
+              </div>
+
+              <div class="act-field">
+                <div class="act-label-row">
+                  <label class="act-label" for="activityDesc">活动描述 <i class="act-req" aria-hidden="true">*</i></label>
+                  <span class="act-counter" id="descCounter" aria-hidden="true">0/300</span>
+                </div>
+                <textarea id="activityDesc" name="description" class="act-line-input act-line-textarea" maxlength="300"
+                  rows="3" placeholder="比如活动内容、流程安排、适合谁参加、需要带什么…" required
+                  aria-describedby="descError"></textarea>
+                <p class="act-error" id="descError" role="alert"></p>
+              </div>
+
+              <div class="act-cover-field">
+                <div class="act-cover-copy">
+                  <span class="act-label" id="coverLabel">活动封面图 <i class="act-req" aria-hidden="true">*</i></span>
+                  <small>10 MB 以内</small>
+                </div>
+                <div class="act-cover" id="coverStage" data-empty="true">
+                  <button type="button" class="act-cover__add" id="coverPick" aria-label="上传活动封面图"
+                    aria-describedby="coverError">
+                    <svg class="act-ico" aria-hidden="true"><use href="#i-upload"></use></svg>
+                    <span>上传</span>
+                  </button>
+                  <img id="coverPreview" class="act-cover__img"
+                    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                    alt="" decoding="async">
+                  <span class="act-cover__shade" aria-hidden="true"></span>
+                  <div class="act-cover__toolbar" id="coverToolbar" hidden>
+                    <button type="button" class="act-cover__btn" id="coverReplace">
+                      <svg class="act-ico" aria-hidden="true"><use href="#i-upload"></use></svg>更换
+                    </button>
+                    <button type="button" class="act-cover__btn" id="coverRemove">
+                      <svg class="act-ico" aria-hidden="true"><use href="#i-trash"></use></svg>删除
+                    </button>
+                  </div>
+                  <input id="coverInput" name="cover" type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif" aria-label="上传活动封面图" hidden>
+                </div>
+                <p class="act-cover__drag-hint" id="coverDragHint" hidden>按住图片拖动，调整它在邀请函里的取景范围</p>
+                <p class="act-error" id="coverError" role="alert"></p>
+              </div>
+            </section>
+
+            <section class="act-section" id="sectionPlan" aria-labelledby="planHeading">
+              <header class="act-section__head">
+                <span class="act-section__no" aria-hidden="true">03</span>
+                <div class="act-section__copy">
+                  <h2 id="planHeading">时间与人数</h2>
+                  <p>人数拖一拖，再定下开始与结束时间</p>
+                </div>
+                <span class="act-section__flag">必填</span>
+              </header>
+
+              <div class="act-capacity" id="capacityBox">
+                <div class="act-capacity__head">
+                  <label class="act-label" for="capacity">活动人数 <i class="act-req" aria-hidden="true">*</i></label>
+                  <output class="act-capacity__value" id="peopleValue" for="capacity">10<span> 人</span></output>
+                </div>
+                <div class="act-slider" id="capacitySlider">
+                  <span class="act-slider__track" aria-hidden="true"><i class="act-slider__fill" id="capacityFill"></i></span>
+                  <input id="capacity" name="capacity" type="range" min="2" max="200" step="1" value="10"
+                    aria-describedby="capacityHelp">
+                </div>
+                <div class="act-slider__scale" aria-hidden="true">
+                  <span>2 人</span><span>50</span><span>100</span><span>150</span><span>200 人</span>
+                </div>
+                <p class="act-helper" id="capacityHelp">活动人数上限，含发起人，最多 200 人。</p>
+              </div>
+
+              <div class="act-when" id="whenBox">
+                <div class="act-label-row">
+                  <span class="act-label" id="whenLabel">活动日期 <i class="act-req" aria-hidden="true">*</i></span>
+                  <span class="act-label__hint">可跨天</span>
+                </div>
+                <div class="act-when__fields">
+                  <button type="button" class="act-when__trigger" id="startTrigger" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="timeDialog" aria-describedby="timeError">
+                    <svg class="act-ico act-when__cal" aria-hidden="true"><use href="#i-calendar"></use></svg>
+                    <span class="act-when__caption">开始时间</span>
+                    <span class="act-when__value" id="startValue" data-empty="true">选择开始时间</span>
+                    <svg class="act-ico act-when__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                  <button type="button" class="act-when__trigger" id="endTrigger" aria-haspopup="dialog"
+                    aria-expanded="false" aria-controls="timeDialog" aria-describedby="timeError">
+                    <svg class="act-ico act-when__cal" aria-hidden="true"><use href="#i-clock"></use></svg>
+                    <span class="act-when__caption">结束时间</span>
+                    <span class="act-when__value" id="endValue" data-empty="true">选择结束时间</span>
+                    <svg class="act-ico act-when__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+                  </button>
+                </div>
+                <div class="act-when__foot">
+                  <span class="act-helper" id="timeHint">开始与结束时间分开选择，可跨天</span>
+                  <span class="act-duration" id="durationBadge" hidden><span id="durationText"></span></span>
+                </div>
+                <input id="startAt" name="startAt" type="hidden">
+                <input id="endAt" name="endAt" type="hidden">
+                <p class="act-error" id="timeError" role="alert"></p>
+              </div>
+            </section>
+
+            <section class="act-section" id="sectionRoute" aria-labelledby="routeHeading">
+              <header class="act-section__head">
+                <span class="act-section__no" aria-hidden="true">04</span>
+                <div class="act-section__copy">
+                  <h2 id="routeHeading">在哪儿见面</h2>
+                  <p>一个目的地，一个集合点，把路线说清楚</p>
+                </div>
+                <span class="act-section__flag">必填</span>
+              </header>
+
+              <div class="route" id="routeBox">
+                <span class="publish-route-rail" aria-hidden="true">
+                  <svg class="publish-route-line" viewBox="0 0 24 100" preserveAspectRatio="none" focusable="false">
+                    <path class="publish-route-line__base" d="M12 25 C4 36, 20 42, 12 50 C4 58, 20 64, 12 75" vector-effect="non-scaling-stroke"></path>
+                    <path class="publish-route-line__flow" d="M12 25 C4 36, 20 42, 12 50 C4 58, 20 64, 12 75" vector-effect="non-scaling-stroke"></path>
+                  </svg>
+                  <span class="publish-route-pin publish-route-pin--dest"><i class="iconfont icon-dingwei" aria-hidden="true"></i></span>
+                  <span class="publish-route-pin publish-route-pin--meet"><i class="iconfont icon-meet" aria-hidden="true"></i></span>
+                </span>
+                <div class="publish-row publish-row-place">
+                  <label class="publish-field-label" for="destination">目的地 <b class="publish-required" aria-hidden="true">*</b></label>
+                  <div class="publish-place">
+                    <div class="publish-place-field">
+                      <i class="iconfont icon-dingwei" aria-hidden="true"></i>
+                      <input id="destination" name="destination" type="text" placeholder="搜索校园地点" autocomplete="off"
+                        maxlength="60" required aria-autocomplete="list"
+                        aria-controls="destinationSuggest">
+                    </div>
+                    <ul class="publish-suggest" id="destinationSuggest" role="listbox" aria-label="地点建议" hidden></ul>
+                  </div>
+                </div>
+                <div class="publish-row">
+                  <label class="publish-field-label" for="meetPoint">集合地</label>
+                  <div class="publish-place">
+                    <div class="publish-place-field">
+                      <i class="iconfont icon-meet" aria-hidden="true"></i>
+                      <input id="meetPoint" class="publish-input publish-input-sm" name="meetPoint" type="text"
+                        placeholder="例如：东区篮球场门口" maxlength="40">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="act-section act-section--more" id="sectionMore" aria-labelledby="moreHeading">
+              <button type="button" class="act-more-toggle" id="moreToggle" aria-expanded="false"
+                aria-controls="morePanel">
+                <span class="act-more-toggle__copy">
+                  <span class="act-more-toggle__title" id="moreHeading">更多要求 <em>选填</em></span>
+                  <span class="act-more-toggle__summary" id="moreSummary">性别不限 · 信誉不限 · 无备注</span>
+                </span>
+                <span class="act-more-toggle__chev" aria-hidden="true">
+                  <svg class="act-ico"><use href="#i-chevron-down"></use></svg>
+                </span>
+              </button>
+              <div class="act-more-shell" id="morePanel" data-open="false" inert aria-hidden="true" hidden>
+                <div class="act-more-inner">
+                  <div class="act-more-content">
+                    <p class="act-more-intro">不填也能发起。写下你的期待，帮彼此更快确认合不合适。</p>
+                    <div class="act-more-row act-gender-row" role="group" aria-labelledby="genderTitle">
+                      <span class="act-label" id="genderTitle">性别要求</span>
+                      <div class="act-seg" id="genderSeg" data-seg>
+                        <i class="act-seg__thumb" aria-hidden="true"></i>
+                        <label><input type="radio" name="gender" value="不限" checked><span>不限</span></label>
+                        <label><input type="radio" name="gender" value="男生"><span>男生</span></label>
+                        <label><input type="radio" name="gender" value="女生"><span>女生</span></label>
+                      </div>
+                    </div>
+                    <div class="act-more-item">
+                      <div class="act-more-row act-credit-row">
+                        <label class="act-label" for="minCredit">信誉积分</label>
+                        <div class="act-credit-line">
+                          <span>不低于</span>
+                          <input id="minCredit" name="minCredit" class="act-credit-input" type="text"
+                            inputmode="numeric" maxlength="3" autocomplete="off"
+                            aria-describedby="creditHelp creditError">
+                          <span>分可报名</span>
+                        </div>
+                      </div>
+                      <p class="act-helper act-credit-help" id="creditHelp">留空表示不限，填写 0–100 的整数。</p>
+                      <p class="act-error" id="creditError" role="alert"></p>
+                    </div>
+                    <div class="act-more-item act-note-row">
+                      <div class="act-label-row">
+                        <label class="act-label" for="note">备注</label>
+                        <span class="act-counter" id="noteCounter" aria-hidden="true">0/100</span>
+                      </div>
+                      <textarea id="note" name="note" class="act-line-input act-line-textarea act-note-input" rows="2"
+                        maxlength="100" placeholder="比如：自带水、穿运动鞋、费用 AA…"></textarea>
+                      <p class="act-error" id="noteError" role="alert"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </form>
+        </div>
+
+        <footer class="act-footer">
+          <button id="submitActivity" class="act-submit" type="submit" form="activityForm"
+            aria-describedby="submitMeta">
+            <span class="act-submit__icon" aria-hidden="true">
+              <svg class="act-ico"><use href="#i-send"></use></svg>
+            </span>
+            <span class="act-submit__label" id="submitLabel">发起活动</span>
+            <span class="act-submit__meta" id="submitMeta">还差 8 项</span>
+            <span class="act-submit__shine" aria-hidden="true"></span>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <div class="act-toast" id="activityToast" role="status" aria-live="polite"></div>
+  </main>
+
+  <dialog id="confirmDialog" class="act-dialog act-dialog--confirm" aria-labelledby="confirmTitle"
+    aria-describedby="confirmDesc">
+    <div class="act-dialog__card">
+      <span class="act-dialog__kicker"><i aria-hidden="true"></i>即搭活动</span>
+      <h2 id="confirmTitle">清空所有内容？</h2>
+      <p id="confirmDesc">已选的封面和填写的内容都会被移除。</p>
+      <div class="act-dialog__actions">
+        <button type="button" class="act-btn act-btn--ghost" id="confirmCancel">继续编辑</button>
+        <button type="button" class="act-btn act-btn--danger" id="confirmOk">清空重填</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="timeDialog" class="act-time-dialog" aria-labelledby="timeDialogTitle">
+    <div class="act-time-sheet">
+      <span class="act-time-grab" aria-hidden="true"></span>
+      <header class="act-time-head">
+        <div>
+          <span class="act-time-kicker">拖动滚轮，松手自动吸附</span>
+          <h2 id="timeDialogTitle">选择开始时间</h2>
+        </div>
+        <button type="button" class="act-time-close" id="timeClose" aria-label="关闭时间选择">
+          <svg class="act-ico" aria-hidden="true"><use href="#i-x"></use></svg>
+        </button>
+      </header>
+      <p class="act-time-desc" id="timeDialogDesc">选择活动开始的日期与时间，可跨天。</p>
+
+      <!-- 改写自 DSH Design Studio · m-wheel（WeUI picker，MIT）：三列滚轮、惯性拖拽、弹簧吸附 -->
+      <div class="c-m-wheel act-wheel" id="timeWheel" data-comp="m-wheel">
+        <div class="wh-hd">
+          <span class="wh-cap"><i aria-hidden="true"></i><span id="wheelCap">开始</span></span>
+          <strong class="wh-out" id="wheelOut" aria-live="polite">--</strong>
+        </div>
+        <div class="wh-bd">
+          <i class="wh-ind" aria-hidden="true"></i>
+          <div class="wh-col" tabindex="0" role="spinbutton" aria-label="日期"><div class="wh-list"></div></div>
+          <div class="wh-col" tabindex="0" role="spinbutton" aria-label="小时"><div class="wh-list"></div></div>
+          <div class="wh-col" tabindex="0" role="spinbutton" aria-label="分钟"><div class="wh-list"></div></div>
+        </div>
+      </div>
+
+      <p class="act-time-error" id="sheetTimeError" role="alert"></p>
+      <div class="act-time-foot">
+        <button type="button" class="act-time-cancel" id="timeCancel">取消</button>
+        <button type="button" class="act-time-confirm" id="timeConfirm">确定</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="successDialog" class="act-dialog act-dialog--success" aria-labelledby="successTitle">
+    <div class="act-success">
+      <button type="button" class="act-success__close" id="successClose" aria-label="关闭">
+        <svg class="act-ico" aria-hidden="true"><use href="#i-x"></use></svg>
+      </button>
+      <div class="act-success__rays" aria-hidden="true"></div>
+      <div class="act-success__burst" id="successBurst" aria-hidden="true"></div>
+      <div class="act-success__seal" aria-hidden="true">
+        <span class="act-success__seal-ring"></span>
+        <svg class="act-ico act-success__check"><use href="#i-check"></use></svg>
+      </div>
+      <span class="act-success__kicker"><i aria-hidden="true"></i>已提交审核</span>
+      <h2 id="successTitle" tabindex="-1">这场见面，<br>已经发出邀请。</h2>
+      <p class="act-success__desc">审核通过后会出现在活动列表。现在，先看看你的邀请卡吧。</p>
+      <article class="act-receipt" aria-label="活动摘要">
+        <div class="act-receipt__cover">
+          <img id="receiptCover"
+            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+          <span id="receiptTag"></span>
+        </div>
+        <div class="act-receipt__body">
+          <h3 id="receiptTitle"></h3>
+          <p><svg class="act-ico" aria-hidden="true"><use href="#i-calendar"></use></svg><span id="receiptWhen"></span></p>
+          <p><svg class="act-ico" aria-hidden="true"><use href="#i-pin"></use></svg><span id="receiptWhere"></span></p>
+          <p><svg class="act-ico" aria-hidden="true"><use href="#i-users"></use></svg><span id="receiptMeet"></span></p>
+          <div class="act-receipt__tags" id="receiptTags"></div>
+        </div>
+      </article>
+      <p class="act-success__note">活动已提交，审核通过后会展示在活动列表中。</p>
+      <div class="act-dialog__actions act-dialog__actions--stack">
+        <a class="act-btn act-btn--primary" href="./index.html">返回首页，看看活动</a>
+        <button type="button" class="act-btn act-btn--ghost" id="successAgain">再发起一场</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+
+</html>

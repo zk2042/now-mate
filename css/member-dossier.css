@@ -1,0 +1,2032 @@
+/* ============================================================================
+   JIDA · 搭子档案（Member Dossier）
+   result.html 的右侧全屏档案页 + 照片查看器。
+   依赖：variables.css / base.css / qm-system.css / qm-result.css
+   设计读法：校园人物杂志 × 即搭 Vivid Campus。
+   首屏深色人物封面建立分量，内页以暖雾白、青柠 / 珊瑚和紧凑的编辑节奏承载信息。
+   ========================================================================== */
+
+/* ---------- 1. 令牌与基础 ------------------------------------------------- */
+
+.member-drawer,
+.photo-viewer {
+  --dossier-bg: #fffcf6;
+  --dossier-surface: #fffcf6;
+  --dossier-card: #fffdf9;
+  --dossier-hero-bg: #f5f2e9;
+  --dossier-ink: var(--ink);
+  --dossier-muted: #62665d;
+  --dossier-line: #e9e5da;
+  --dossier-fast: #c9f36a;
+  --dossier-slow: #ff795c;
+  --dossier-fast-bg: #e3f8b0;
+  --dossier-slow-bg: #ffe7e0;
+  --dossier-fast-ink: #3d5212;
+  --dossier-slow-ink: #963722;
+  --dossier-accent: var(--dossier-fast);
+  --dossier-accent-rgb: 201 243 106;
+  --dossier-accent-bg: var(--dossier-fast-bg);
+  --dossier-accent-ink: var(--dossier-fast-ink);
+  --dossier-success: #3f6b2f;
+  --dossier-verified: #285f91;
+  --dossier-gutter: clamp(14px, 4.2vw, 18px);
+  --dossier-hero-pad: clamp(16px, 4.8vw, 20px);
+  --dossier-avatar: clamp(66px, 18vw, 76px);
+  --dossier-radius-hero: 24px;
+  --dossier-radius-photo: 16px;
+  --dossier-enter: 340ms;
+  --dossier-exit: 220ms;
+  --dossier-ease: cubic-bezier(.22, 1, .36, 1);
+  --dossier-ease-air: cubic-bezier(.16, 1, .3, 1);
+  --dossier-ease-land: cubic-bezier(.34, 1.56, .64, 1);
+  --dossier-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --dossier-ease-press: cubic-bezier(.3, 0, .2, 1);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  color: var(--dossier-ink);
+}
+
+.member-drawer[data-mode="slow"],
+.photo-viewer[data-mode="slow"] {
+  --dossier-accent: var(--dossier-slow);
+  --dossier-accent-rgb: 255 121 92;
+  --dossier-accent-bg: var(--dossier-slow-bg);
+  --dossier-accent-ink: var(--dossier-slow-ink);
+}
+
+.member-drawer *,
+.photo-viewer * {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 图片和文字不能被原生拖拽，否则会打断右滑返回的手势。 */
+.member-drawer img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.icon-sprite {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.member-drawer .ic,
+.photo-viewer .ic {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.member-drawer .ic--star {
+  fill: var(--dossier-accent);
+  stroke: var(--dossier-ink);
+  stroke-width: 1.5;
+}
+
+.member-drawer [hidden],
+.photo-viewer [hidden] {
+  display: none !important;
+}
+
+.dossier-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+body:has(.member-drawer[open], .photo-viewer[open]) {
+  overflow: hidden;
+}
+
+/* ---------- 2. 全屏抽屉 --------------------------------------------------- */
+
+.member-drawer {
+  position: fixed;
+  top: 0;
+  right: max(0px, calc((100vw - var(--qm-w)) / 2));
+  bottom: auto;
+  left: auto;
+  width: min(100vw, var(--qm-w));
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  background: var(--dossier-bg);
+  box-shadow: -24px 4px 60px rgb(9 12 10 / 22%);
+  transform: translateX(100%);
+  transition: transform var(--dossier-enter) var(--dossier-ease);
+  will-change: transform;
+  touch-action: pan-y;
+}
+
+.member-drawer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.member-drawer.is-open {
+  transform: translateX(0);
+}
+
+.member-drawer.is-closing {
+  transform: translateX(100%);
+  transition: transform var(--dossier-exit) var(--dossier-ease-exit);
+  pointer-events: none;
+}
+
+.member-drawer.is-dragging {
+  transition: none;
+  user-select: none;
+}
+
+.member-drawer.is-dragging .member-drawer__scroll {
+  touch-action: none;
+}
+
+.member-drawer::backdrop {
+  background: rgb(9 12 10 / 48%);
+  opacity: 0;
+  transition: opacity 200ms var(--dossier-ease);
+}
+
+.member-drawer.is-open::backdrop {
+  opacity: 1;
+}
+
+.member-drawer.is-closing::backdrop {
+  opacity: 0;
+  transition: opacity 170ms var(--dossier-ease-exit);
+}
+
+/* 顶部栏：与首页同高（48px + 安全区），标题 + 快 / 慢匹配标签 + 无底色关闭图标。 */
+.dossier-chrome {
+  position: relative;
+  z-index: 3;
+  background: var(--dossier-bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color 240ms var(--dossier-ease), box-shadow 240ms var(--dossier-ease);
+}
+
+.dossier-chrome.is-stuck {
+  border-bottom-color: var(--dossier-line);
+  box-shadow: 0 8px 18px rgb(25 28 26 / 4%);
+}
+
+.dossier-chrome__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: calc(var(--home-topbar-height) + var(--safe-top));
+  padding: calc(var(--safe-top) + 2px) var(--dossier-gutter) 2px;
+}
+
+.dossier-chrome__heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+#memberDrawerTitle {
+  margin: 0;
+  color: var(--ink);
+  font-size: 17.5px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  outline: none;
+}
+
+#memberDrawerTitle:focus {
+  outline: none;
+}
+
+.dossier-bar-tag {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.dossier-close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  cursor: pointer;
+  transition: transform 160ms var(--dossier-ease-press);
+}
+
+.dossier-close .ic {
+  width: 22px;
+  height: 22px;
+  stroke-width: 2.1;
+}
+
+.dossier-close:active {
+  transform: scale(.92);
+}
+
+/* 标签：淡青柠 / 淡珊瑚底色，深色文字保证对比度；快 / 慢各用各的主题色。 */
+.dossier-mode {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 10.5px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.dossier-mode .ic {
+  width: 9px;
+  height: 9px;
+  stroke-width: 2.4;
+}
+
+.dossier-mode--fast {
+  background: var(--dossier-fast-bg);
+  color: var(--dossier-fast-ink);
+}
+
+.dossier-mode--slow {
+  background: var(--dossier-slow-bg);
+  color: var(--dossier-slow-ink);
+}
+
+.dossier-mode--bar {
+  height: 22px;
+  padding: 0 8px;
+  gap: 4px;
+  border-radius: 999px;
+  font-size: 11px;
+}
+
+.dossier-mode--bar .ic {
+  width: 10px;
+  height: 10px;
+}
+
+.member-drawer__scroll {
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  touch-action: pan-y;
+  outline: none;
+}
+
+.member-drawer__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.member-drawer__scroll>.dossier {
+  min-height: 100%;
+  padding-bottom: calc(var(--safe-bottom) + 2px);
+}
+
+.member-drawer :is(button, [tabindex]):focus-visible,
+.photo-viewer :is(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--dossier-ink);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. 人物 Hero -------------------------------------------------- */
+
+.dossier-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin: 0;
+  padding: 18px var(--dossier-gutter) 17px;
+  border: 0;
+  border-radius: 0 0 28px 28px;
+  color: var(--dossier-ink);
+  box-shadow: 0 12px 26px rgb(52 43 30 / 6%);
+}
+
+.dossier-hero__rings {
+  position: absolute;
+  z-index: 0;
+  top: -78px;
+  right: -64px;
+  width: 244px;
+  height: 244px;
+  pointer-events: none;
+}
+
+.dossier-hero__rings i {
+  position: absolute;
+  border: 1px solid rgb(25 28 26 / .07);
+  border-radius: 50%;
+}
+
+.dossier-hero__rings i:nth-child(1) {
+  inset: 0;
+}
+
+.dossier-hero__rings i:nth-child(2) {
+  inset: 34px;
+  border-color: color-mix(in srgb, var(--dossier-accent) 64%, transparent);
+  border-style: dashed;
+}
+
+.dossier-hero__rings i:nth-child(3) {
+  inset: 72px;
+  border-color: rgb(25 28 26 / .05);
+}
+
+.dossier-hero__top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.dossier-avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--dossier-avatar);
+  height: var(--dossier-avatar);
+  border-radius: 50%;
+  background: #e8e3d6;
+  color: var(--dossier-ink);
+  user-select: none;
+}
+
+.dossier-avatar::before {
+  content: attr(data-initial);
+  font-size: clamp(22px, 6vw, 26px);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.dossier-avatar img {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--dossier-card);
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgb(25 28 26 / 6%), 0 4px 12px rgb(52 43 30 / 12%);
+}
+
+.dossier-avatar__ring {
+  position: absolute;
+  inset: -5px;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: 50%;
+  background: conic-gradient(from 200deg, transparent 0deg 210deg, rgb(var(--dossier-accent-rgb) / .92) 284deg, var(--dossier-accent) 320deg, transparent 340deg);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+}
+
+.dossier-id {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-right: 0;
+}
+
+.dossier-id__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 7px;
+  row-gap: 5px;
+  min-width: 0;
+}
+
+.dossier-name {
+  margin: 0;
+  color: var(--dossier-ink);
+  font-size: clamp(23px, 6.2vw, 27px);
+  font-weight: 850;
+  line-height: 1.16;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+
+/* 学生认证胶囊：对齐快匹配页的 .match-verified，浅底上改用可读的深蓝文字。 */
+.dossier-verified {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  padding: 4px 8px;
+  border-radius: var(--radius-pill, 999px);
+  background: rgb(101 169 246 / 16%);
+  color: var(--dossier-verified);
+  font-size: var(--text-caption, 11px);
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.dossier-verified .iconfont {
+  flex: none;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+/* 本地掩码兜底：即使外部 iconfont 未加载，认证图标也不会消失。 */
+.dossier-verified .iconfont.icon-shidirenzheng::before {
+  content: "";
+  display: block;
+  width: 1em;
+  height: 1em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.dossier-school {
+  margin: 6px 0 0;
+  color: var(--dossier-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.dossier-level {
+  min-height: 21px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+}
+
+.dossier-metrics {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 14px;
+  margin: 18px 0 0;
+  padding: 0;
+  border-top: 0;
+}
+
+.dossier-metric {
+  min-width: 0;
+  padding-left: 0;
+}
+
+.dossier-metric dt {
+  margin: 0;
+  color: var(--dossier-muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.dossier-metric dd {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin: 7px 0 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-metric__num {
+  color: var(--dossier-ink);
+  font-size: clamp(23px, 6.2vw, 26px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.045em;
+}
+
+.dossier-metric__unit {
+  margin-left: 1px;
+  color: var(--dossier-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Hero 入场：面板就位后头像落地，文字与指标依次上浮。 */
+.member-drawer.is-open .dossier-avatar {
+  animation: dossier-avatar-in 360ms var(--dossier-ease-land) 100ms both;
+}
+
+.member-drawer.is-open .dossier-id__name {
+  animation: dossier-text-in 260ms var(--dossier-ease-air) 150ms both;
+}
+
+.member-drawer.is-open .dossier-school {
+  animation: dossier-text-in 260ms var(--dossier-ease-air) 190ms both;
+}
+
+.member-drawer.is-open .dossier-metric {
+  animation: dossier-text-in 260ms var(--dossier-ease-air) calc(230ms + var(--i, 0) * 50ms) both;
+}
+
+/* ---------- 4. 内页模块 --------------------------------------------------- */
+
+.dossier-body {
+  padding: 2px 0 0;
+}
+
+.dossier-section {
+  margin: 0 var(--dossier-gutter);
+  padding: 12px 0 11px;
+}
+
+.dossier-section__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dossier-section__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dossier-section__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  color: var(--dossier-ink);
+  background: var(--dossier-accent-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--dossier-accent) 40%, transparent);
+}
+
+.dossier-section__icon .ic {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2;
+}
+
+.dossier-section h3 {
+  margin: 0;
+  color: var(--dossier-ink);
+  font-size: 17.5px;
+  font-weight: 850;
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.dossier-section__meta {
+  color: var(--dossier-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dossier-empty {
+  margin: 0;
+  padding: 10px 0 4px;
+  color: var(--dossier-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 滚动进场：每个模块第一次进入视口时，标题与条目错峰上浮。 */
+.has-js .dossier-section [data-rise] {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 260ms var(--dossier-ease-air),
+    transform 260ms var(--dossier-ease-air);
+  transition-delay: calc(var(--i, 0) * 42ms);
+}
+
+.has-js .dossier-section.is-in [data-rise] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- 5. 真实照片 --------------------------------------------------- */
+
+.photo-grid {
+  display: grid;
+  gap: 6px;
+}
+
+.photo-grid[data-count="1"] {
+  grid-template-columns: minmax(0, 232px);
+}
+
+.photo-grid[data-count="2"] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.photo-grid:not([data-count="1"]):not([data-count="2"]) {
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  grid-template-rows: repeat(2, 74px);
+}
+
+.photo-grid:not([data-count="1"]):not([data-count="2"]) .photo-tile:first-child {
+  grid-row: span 2;
+}
+
+.photo-tile {
+  min-width: 0;
+  min-height: 0;
+}
+
+.photo-tile__btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--dossier-radius-photo);
+  background: var(--dossier-surface);
+  color: var(--dossier-surface);
+  box-shadow: 0 6px 16px rgb(25 28 26 / 8%);
+  cursor: zoom-in;
+  transform: perspective(720px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 260ms var(--dossier-ease);
+}
+
+.photo-grid[data-count="1"] .photo-tile__btn {
+  height: 168px;
+}
+
+.photo-grid[data-count="2"] .photo-tile__btn {
+  height: 128px;
+}
+
+.photo-tile__btn:active {
+  transform: perspective(720px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(.985);
+}
+
+.photo-tile__btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 480ms var(--dossier-ease);
+}
+
+.photo-tile__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(9 12 10 / 0%) 42%, rgb(9 12 10 / 62%) 100%);
+}
+
+.photo-tile__hint {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--dossier-surface);
+  background: rgb(18 21 18 / 52%);
+  box-shadow: inset 0 0 0 1px rgb(255 253 246 / .22);
+  pointer-events: none;
+}
+
+.photo-tile__hint .ic {
+  width: 12px;
+  height: 12px;
+  stroke-width: 2;
+}
+
+.photo-tile__no {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  color: var(--dossier-surface);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.photo-tile__more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--dossier-surface);
+  background: rgb(9 12 10 / 52%);
+  font-size: 20px;
+  font-weight: 850;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.photo-tile__btn.is-broken {
+  cursor: default;
+}
+
+.photo-tile__btn.is-broken img {
+  visibility: hidden;
+}
+
+.photo-tile__broken {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  color: rgb(255 253 246 / .72);
+  background: #242824;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+.photo-tile__broken .ic {
+  width: 20px;
+  height: 20px;
+  opacity: .82;
+}
+
+.photo-tile__btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(190px circle at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / .28), transparent 62%);
+  transition: opacity 240ms var(--dossier-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .photo-tile__btn:hover::after {
+    opacity: 1;
+  }
+
+  .photo-tile__btn:hover img {
+    transform: scale(1.045);
+  }
+}
+
+/* 空状态：叠放的相纸与一点品牌色，不画三张空占位。 */
+.photo-empty {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 86px;
+  padding: 12px 14px;
+  border: 1px dashed color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 16px;
+  background: var(--dossier-card);
+}
+
+.photo-empty__art {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 56px;
+}
+
+.photo-empty__frame {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 46px;
+  border-radius: 9px;
+  background: var(--dossier-surface);
+}
+
+.photo-empty__frame--back {
+  top: 4px;
+  left: 4px;
+  background: color-mix(in srgb, var(--dossier-accent) 34%, var(--dossier-surface));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 14%, transparent);
+  transform: rotate(-9deg);
+}
+
+.photo-empty__frame--front {
+  top: 6px;
+  left: 16px;
+  color: var(--dossier-muted);
+  box-shadow: 0 5px 12px rgb(25 28 26 / 10%), inset 0 0 0 1.5px var(--dossier-line);
+  transform: rotate(5deg);
+}
+
+.photo-empty__frame--front .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.photo-empty__spark {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--dossier-accent);
+  box-shadow: 0 0 0 2px var(--dossier-card);
+}
+
+.photo-empty__copy {
+  min-width: 0;
+}
+
+.photo-empty__copy strong {
+  display: block;
+  color: var(--dossier-ink);
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.photo-empty__copy p {
+  margin: 4px 0 0;
+  color: var(--dossier-muted);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+/* ---------- 6. 活动足迹 --------------------------------------------------- */
+
+.footprint-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.footprint {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 8px;
+  padding: 9px 0;
+}
+
+.footprint:focus {
+  outline: none;
+}
+
+.footprint:focus-visible {
+  outline: 2px solid var(--dossier-ink);
+  outline-offset: 4px;
+  border-radius: 10px;
+}
+
+.footprint--new {
+  animation: dossier-new-in 260ms var(--dossier-ease-air) both;
+  animation-delay: calc(var(--new-i, 0) * 60ms);
+}
+
+.footprint:first-child {
+  padding-top: 1px;
+}
+
+.footprint:last-child {
+  padding-bottom: 1px;
+}
+
+.footprint__rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+
+.footprint:not(:last-child) .footprint__rail::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: -11px;
+  left: 50%;
+  width: 1px;
+  background: linear-gradient(180deg, var(--dossier-line) 0%, var(--dossier-line) 72%, transparent 100%);
+  transform: translateX(-50%);
+}
+
+.footprint__dot {
+  position: relative;
+  z-index: 1;
+  width: 9px;
+  height: 9px;
+  margin-top: 5px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 44%, transparent);
+  border-radius: 50%;
+  background: var(--dossier-surface);
+}
+
+.footprint[data-role="发起"] .footprint__dot {
+  border-color: var(--ink);
+  background: var(--dossier-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dossier-accent) 30%, transparent);
+}
+
+.footprint__main {
+  min-width: 0;
+}
+
+.footprint__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+
+.role-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--dossier-surface));
+  box-shadow: inset 0 0 0 1px var(--dossier-line);
+  color: var(--dossier-ink);
+  font-size: 10.5px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.role-pill[data-role="发起"] {
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--dossier-surface);
+}
+
+.footprint__title {
+  color: var(--dossier-ink);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.38;
+  letter-spacing: -.006em;
+  overflow-wrap: anywhere;
+}
+
+.footprint__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 4px;
+  color: var(--dossier-muted);
+  font-size: 11.5px;
+  line-height: 1.25;
+}
+
+.footprint__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .005em;
+  white-space: nowrap;
+}
+
+.footprint__time .ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
+}
+
+.footprint__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--dossier-muted);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.footprint__status.is-done {
+  color: var(--dossier-success);
+}
+
+.footprint__status .ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2.5;
+}
+
+/* ---------- 7. 同行评价 --------------------------------------------------- */
+
+.ai-brief {
+  position: relative;
+  overflow: hidden;
+  margin: 0 0 6px;
+  padding: 14px 14px 13px 14px;
+  border-radius: 16px;
+  border-left: 3px solid var(--dossier-accent);
+  background: #f7fce5;
+  box-shadow: 0 10px 22px rgb(52 43 30 / 9%), 0 2px 5px rgb(52 43 30 / 5%);
+}
+
+.ai-brief__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ai-brief__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  color: var(--dossier-ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+}
+
+.ai-brief__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  border-radius: 8px;
+  color: var(--dossier-accent);
+  background: var(--ink);
+}
+
+.ai-brief__icon .ic {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2;
+}
+
+.ai-brief__source {
+  color: var(--dossier-muted);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.ai-brief__text {
+  margin: 9px 0 0;
+  color: var(--dossier-ink);
+  font-size: 14px;
+  line-height: 1.72;
+  letter-spacing: .002em;
+  overflow-wrap: anywhere;
+}
+
+.ai-brief__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ai-brief__tag {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 3px;
+  color: var(--dossier-ink);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+  background-image: linear-gradient(transparent 56%, var(--dossier-accent-bg) 56%, var(--dossier-accent-bg) 92%, transparent 92%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  transition: background-size 360ms var(--dossier-ease);
+  transition-delay: calc(140ms + var(--i, 0) * 70ms);
+}
+
+.dossier-reviews.is-in .ai-brief__tag {
+  background-size: 100% 100%;
+}
+
+.ai-brief__tag em {
+  color: var(--dossier-muted);
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.ai-brief__note {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 7px 0 0;
+  color: var(--dossier-muted);
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+
+.ai-brief__note .ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 1.9;
+}
+
+.review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  column-gap: 11px;
+  padding: 12px 0;
+}
+
+.review:first-child {
+  padding-top: 5px;
+}
+
+.review+.review::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 49px;
+  height: 1px;
+  background: var(--dossier-line);
+}
+
+.review:focus {
+  outline: none;
+}
+
+.review:focus-visible {
+  outline: 2px solid var(--dossier-ink);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.review--new {
+  animation: dossier-new-in 260ms var(--dossier-ease-air) both;
+  animation-delay: calc(var(--new-i, 0) * 60ms);
+}
+
+.review__avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dossier-accent) 30%, var(--dossier-surface));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+  color: var(--dossier-ink);
+  user-select: none;
+}
+
+.review__avatar::before {
+  content: attr(data-initial);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.review__avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.review__main {
+  min-width: 0;
+}
+
+.review__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.review__name {
+  min-width: 0;
+  color: var(--dossier-ink);
+  font-size: 13.5px;
+  font-weight: 750;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.review__score {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  color: var(--dossier-ink);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.review__score .ic {
+  width: 12px;
+  height: 12px;
+}
+
+.review__activity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 4px;
+}
+
+.review__activity-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--dossier-muted);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.review__activity-name .ic {
+  width: 11px;
+  height: 11px;
+  stroke-width: 2;
+}
+
+.review__activity-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review__activity .dossier-mode {
+  height: 19px;
+  padding: 0 6px;
+  font-size: 10px;
+}
+
+.review__text {
+  margin: 7px 0 0;
+  color: var(--dossier-ink);
+  font-size: 14px;
+  line-height: 1.7;
+  letter-spacing: .002em;
+  overflow-wrap: anywhere;
+}
+
+.review__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 32px;
+  margin-top: 4px;
+}
+
+.review__time {
+  color: var(--dossier-muted);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: .005em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.review__helpful {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: -6px -10px -6px 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--dossier-muted);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 180ms var(--dossier-ease), background-color 180ms var(--dossier-ease);
+}
+
+.review__helpful .ic {
+  width: 14px;
+  height: 14px;
+}
+
+.review__helpful b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.review__helpful[aria-pressed="true"] {
+  color: var(--dossier-ink);
+  background: color-mix(in srgb, var(--dossier-accent) 26%, transparent);
+}
+
+.review__helpful[aria-pressed="true"] .ic {
+  fill: var(--dossier-accent);
+  stroke: var(--dossier-ink);
+}
+
+.review__helpful::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border: 1px solid var(--dossier-accent);
+  border-radius: 99px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.review__helpful.is-bump {
+  animation: helpful-pop 220ms var(--dossier-ease-land);
+}
+
+.review__helpful.is-bump::after {
+  animation: helpful-ring 260ms var(--dossier-ease) both;
+}
+
+.dossier-more {
+  margin-top: 4px;
+}
+
+.review-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 16px;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 99px;
+  background: var(--dossier-surface);
+  color: var(--dossier-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 160ms var(--dossier-ease-press), background-color 180ms var(--dossier-ease), border-color 180ms;
+}
+
+.review-more__count {
+  color: var(--dossier-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.review-more__chev {
+  width: 15px;
+  height: 15px;
+  transition: transform 200ms var(--dossier-ease);
+}
+
+.review-more:active {
+  transform: scale(.985);
+  background: color-mix(in srgb, var(--dossier-surface) 90%, var(--ink));
+}
+
+.review-more:disabled {
+  cursor: progress;
+  opacity: .72;
+}
+
+.review-more.is-loading .review-more__spinner {
+  animation: dossier-spin 800ms linear infinite;
+}
+
+.review-end {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  margin: 0;
+  color: var(--dossier-muted);
+  font-size: 11.5px;
+  line-height: 1.2;
+}
+
+.review-end .ic {
+  width: 13px;
+  height: 13px;
+  color: var(--dossier-success);
+  stroke-width: 2.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .review-more:hover {
+    border-color: color-mix(in srgb, var(--ink) 28%, transparent);
+    background: var(--dossier-card);
+  }
+
+  .review-more:hover .review-more__chev {
+    transform: translateY(2px);
+  }
+
+  .review__helpful:hover {
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
+    color: var(--dossier-ink);
+  }
+}
+
+/* ---------- 8. 页尾与返回顶部 --------------------------------------------- */
+
+.dossier-foot {
+  margin: 2px var(--dossier-gutter) 0;
+  padding: 14px 0 calc(20px + var(--safe-bottom));
+  text-align: center;
+}
+
+.dossier-foot__brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--dossier-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: .06em;
+}
+
+.dossier-foot__brand i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--dossier-accent);
+}
+
+.dossier-top {
+  position: absolute;
+  right: var(--dossier-gutter);
+  bottom: calc(var(--safe-bottom) + 18px);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--dossier-surface);
+  box-shadow: 0 8px 20px rgb(25 28 26 / 22%);
+  cursor: pointer;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(.92);
+  transition: opacity 200ms var(--dossier-ease), transform 220ms var(--dossier-ease-land), visibility 0s linear 200ms;
+}
+
+.dossier-top.is-on {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity 200ms var(--dossier-ease), transform 220ms var(--dossier-ease-land), visibility 0s linear 0s;
+}
+
+.dossier-top:active {
+  transform: scale(.92);
+}
+
+.dossier-top .ic {
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.1;
+}
+
+/* ---------- 9. 照片查看器 ------------------------------------------------- */
+
+.photo-viewer {
+  position: fixed;
+  top: 0;
+  right: max(0px, calc((100vw - var(--qm-w)) / 2));
+  bottom: auto;
+  left: auto;
+  width: min(100vw, var(--qm-w));
+  height: 100vh;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  overflow: clip;
+  isolation: isolate;
+  background: #0a0c0a;
+  color: var(--dossier-surface);
+  opacity: 0;
+  transition: opacity 200ms var(--dossier-ease);
+}
+
+.photo-viewer.is-open {
+  opacity: 1;
+}
+
+.photo-viewer.is-closing {
+  opacity: 0;
+  transition: opacity 170ms var(--dossier-ease-exit);
+}
+
+.photo-viewer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: calc(var(--safe-top) + 8px) 0 calc(var(--safe-bottom) + 12px);
+}
+
+.photo-viewer::backdrop {
+  background: rgb(5 7 6 / 72%);
+}
+
+.photo-viewer::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--photo-cover, none);
+  background-position: center;
+  background-size: cover;
+  filter: blur(20px) saturate(1.1) brightness(.42);
+  opacity: 0;
+  transition: opacity 220ms var(--dossier-ease);
+}
+
+.photo-viewer.is-open::before {
+  opacity: .52;
+}
+
+.photo-viewer.is-closing::before {
+  opacity: 0;
+  transition: opacity 170ms var(--dossier-ease-exit);
+}
+
+.photo-viewer.is-closing {
+  pointer-events: none;
+}
+
+.photo-viewer>* {
+  position: relative;
+  z-index: 2;
+}
+
+.photo-viewer__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px clamp(14px, 4.6vw, 20px) 6px;
+}
+
+.photo-viewer__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: rgb(255 253 246 / .82);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .02em;
+}
+
+.photo-viewer__label .ic {
+  width: 15px;
+  height: 15px;
+}
+
+.photo-viewer__close {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 253 246 / .24);
+  border-radius: 50%;
+  background: rgb(255 253 246 / .08);
+  color: var(--dossier-surface);
+  cursor: pointer;
+  transition: transform 160ms var(--dossier-ease-press), background-color 180ms;
+}
+
+.photo-viewer__close .ic {
+  width: 18px;
+  height: 18px;
+}
+
+.photo-viewer__close:active {
+  transform: scale(.93);
+  background: rgb(255 253 246 / .18);
+}
+
+.photo-viewer__stage {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  padding: 4px clamp(12px, 4vw, 20px);
+  touch-action: none;
+}
+
+.photo-viewer__stage img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 42%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.photo-viewer__nav {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgb(255 253 246 / .2);
+  border-radius: 50%;
+  background: rgb(18 21 18 / 56%);
+  color: var(--dossier-surface);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: transform 160ms var(--dossier-ease-press), background-color 180ms;
+}
+
+.photo-viewer__nav .ic {
+  width: 19px;
+  height: 19px;
+}
+
+.photo-viewer__nav--prev {
+  left: 8px;
+}
+
+.photo-viewer__nav--next {
+  right: 8px;
+}
+
+.photo-viewer.is-photo-error .photo-viewer__stage img {
+  visibility: hidden;
+}
+
+.photo-viewer__error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 24px;
+  color: rgb(255 253 246 / .78);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  pointer-events: none;
+}
+
+.photo-viewer__nav:active {
+  background: rgb(18 21 18 / 82%);
+  transform: translateY(-50%) scale(.9);
+}
+
+.photo-viewer__foot {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  padding: 10px 18px 0;
+}
+
+.photo-viewer__dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.photo-dot {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.photo-dot::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 99px;
+  background: rgb(255 253 246 / .34);
+  transition: width 240ms var(--dossier-ease), background-color 240ms var(--dossier-ease);
+}
+
+.photo-dot[aria-current="true"]::before {
+  width: 18px;
+  background: var(--dossier-accent);
+}
+
+.photo-viewer__foot p {
+  margin: 0;
+  color: rgb(255 253 246 / .62);
+  font-size: 11.5px;
+  line-height: 1.3;
+  letter-spacing: .01em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo-viewer :is(button):focus-visible {
+  outline-color: var(--dossier-surface);
+}
+
+.photo-viewer.is-open .photo-viewer__bar,
+.photo-viewer.is-open .photo-viewer__foot {
+  animation: dossier-text-in 240ms var(--dossier-ease-air) both;
+}
+
+/* ---------- 10. 动画 ------------------------------------------------------ */
+
+@keyframes dossier-avatar-in {
+  from {
+    opacity: 0;
+    transform: scale(.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dossier-text-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dossier-new-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dossier-bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dossier-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes helpful-pop {
+  0% {
+    transform: scale(1);
+  }
+
+  42% {
+    transform: scale(1.15);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes helpful-ring {
+  0% {
+    opacity: .55;
+    transform: scale(.82);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.member-drawer.is-open .dossier-chrome__bar {
+  animation: dossier-bar-in 220ms var(--dossier-ease-air) 60ms both;
+}
+
+/* ---------- 11. 响应式与降级 --------------------------------------------- */
+
+@media (max-width: 374px) {
+  .member-drawer {
+    --dossier-hero-pad: 15px;
+    --dossier-avatar: 64px;
+  }
+
+  .dossier-section h3 {
+    font-size: 16.5px;
+  }
+
+  .dossier-section__meta {
+    font-size: 11px;
+  }
+
+  .review {
+    grid-template-columns: 34px minmax(0, 1fr);
+    column-gap: 9px;
+  }
+
+  .review__avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .review+.review::before {
+    left: 43px;
+  }
+
+  .ai-brief__source {
+    font-size: 10.5px;
+  }
+}
+
+@media (min-width: 480px) {
+  .member-drawer {
+    box-shadow: -28px 4px 70px rgb(9 12 10 / 26%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .member-drawer,
+  .member-drawer::backdrop,
+  .member-drawer .dossier-avatar,
+  .member-drawer .dossier-id__name,
+  .member-drawer .dossier-school,
+  .member-drawer .dossier-metric,
+  .member-drawer .dossier-chrome__bar,
+  .dossier-section [data-rise],
+  .review--new,
+  .footprint--new,
+  .review__helpful,
+  .review__helpful::after,
+  .review-more,
+  .dossier-top,
+  .ai-brief__tag,
+  .photo-tile__btn,
+  .photo-viewer,
+  .photo-viewer::before,
+  .photo-viewer.is-open .photo-viewer__bar,
+  .photo-viewer.is-open .photo-viewer__foot {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .has-js .dossier-section [data-rise] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .ai-brief__tag {
+    background-size: 100% 100% !important;
+  }
+
+  .review-more.is-loading .review-more__spinner {
+    animation: none !important;
+  }
+}
+
+/* 低端机：减少材质与入场，仅保留 180ms 的面板位移与即时状态反馈。 */
+.qm-lite .member-drawer {
+  --dossier-enter: 180ms;
+  transition-timing-function: var(--dossier-ease);
+}
+
+.qm-lite .member-drawer.is-closing {
+  transition-duration: 160ms;
+}
+
+.qm-lite .dossier-hero__rings {
+  display: none;
+}
+
+.qm-lite .member-drawer.is-open .dossier-avatar,
+.qm-lite .member-drawer.is-open .dossier-id__name,
+.qm-lite .member-drawer.is-open .dossier-school,
+.qm-lite .member-drawer.is-open .dossier-metric,
+.qm-lite .member-drawer.is-open .dossier-chrome__bar {
+  animation: none;
+}
+
+.qm-lite .has-js .dossier-section [data-rise] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+.qm-lite .ai-brief__tag {
+  background-size: 100% 100%;
+  transition: none;
+}
+
+.qm-lite .photo-viewer::before {
+  display: none;
+}

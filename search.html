@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F2E9">
+  <meta name="description" content="即搭搜索：搜一搜校园活动、此刻正在等待的快匹配与同频搭子。">
+  <meta name="dsh-design" content="web 390x844">
+  <title>搜索 · 即搭</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/needs.css">
+  <link rel="stylesheet" href="./css/search.css">
+  <script defer src="./js/campus-data.js"></script>
+  <script defer src="./js/discover-data.js"></script>
+  <script defer src="./js/search-motion.js"></script>
+  <script defer src="./js/search.js"></script>
+</head>
+
+<body class="search-body">
+  <main class="app search-app" id="searchApp" aria-label="即搭搜索">
+    <header class="search-topbar" id="searchTopbar">
+      <button class="search-back" id="searchBack" type="button" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg>
+      </button>
+      <form class="search-form" id="searchForm" role="search" autocomplete="off" novalidate>
+        <div class="search-box" id="searchBox">
+          <span class="search-box__halo" aria-hidden="true"></span>
+          <span class="search-box__beam" aria-hidden="true"></span>
+          <div class="search-box__inner">
+            <i class="search-box__ico iconfont icon-sousuo" aria-hidden="true"></i>
+            <input class="search-input" id="searchInput" name="q" type="search" placeholder="搜活动、搭子、目的地"
+              aria-label="搜索活动、快匹配、搭子、目的地" autocomplete="off" autocapitalize="off" spellcheck="false"
+              enterkeyhint="search" role="combobox" aria-autocomplete="list" aria-controls="suggestList"
+              aria-expanded="false" aria-haspopup="listbox">
+            <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+            </button>
+            <button class="search-submit" id="searchSubmit" type="submit"><span>搜索</span></button>
+          </div>
+        </div>
+      </form>
+    </header>
+
+    <div class="search-content" id="searchContent">
+      <!-- 默认探索态：最近搜索 / 猜你想搜 / 大家正在搜 -->
+      <section class="search-explore" id="searchExplore" aria-label="搜索发现">
+        <div class="search-intro">
+          <p class="search-intro__kicker"><span class="search-kicker-dot" aria-hidden="true"></span>校园灵感搜索</p>
+          <h1>搜一搜，<br><span class="search-title-mark">同频的人</span>就在附近。</h1>
+          <p class="search-intro__meta"><span id="searchStatActivities">12</span> 场校园活动 · <span id="searchStatMatches">20</span> 条正在等待的快匹配</p>
+        </div>
+
+        <section class="search-block search-recent" id="recentSection" aria-labelledby="recentTitle" hidden>
+          <div class="search-block__head">
+            <h2 id="recentTitle">最近搜索</h2>
+            <button class="search-text-btn" id="recentClear" type="button">清空</button>
+          </div>
+          <div class="search-recent__list" id="recentList"></div>
+        </section>
+
+        <section class="search-block search-guess" aria-labelledby="guessTitle">
+          <div class="search-block__head">
+            <h2 id="guessTitle">猜你想搜</h2>
+            <span class="search-block__hint">点一下，直接搜</span>
+          </div>
+          <div class="search-guess-list" id="guessList"></div>
+        </section>
+
+        <section class="search-block search-hot" aria-labelledby="hotTitle">
+          <div class="search-block__head">
+            <h2 id="hotTitle">大家正在搜</h2>
+            <button class="search-refresh" id="hotRefresh" type="button">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-3.6L4 9M4 4v5h5M4 13a8 8 0 0 0 14.6 3.6L20 15M20 20v-5h-5"/></svg>
+              <span>换一换</span>
+            </button>
+          </div>
+          <ol class="search-hot-list" id="hotList"></ol>
+          <button class="search-hot-more" id="hotMore" type="button" aria-expanded="false" aria-controls="hotList" hidden>
+            <span>查看更多</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+        </section>
+
+        <p class="search-footnote"><svg class="search-foot-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.7c.6 4.5 4.8 8.7 9.3 9.3-4.5.6-8.7 4.8-9.3 9.3-.6-4.5-4.8-8.7-9.3-9.3 4.5-.6 8.7-4.8 9.3-9.3Z"/></svg>即搭 · 应需而搭，和同频的人一起出发</p>
+      </section>
+
+      <!-- 输入联想态 -->
+      <section class="search-suggest-panel" id="searchSuggest" aria-label="搜索联想" hidden>
+        <div class="search-suggest__head"><span>猜你想搜的</span><span class="search-suggest__tip">↑↓ 选择 · Enter 搜索</span></div>
+        <div class="search-suggest__list" id="suggestList" role="listbox" aria-label="搜索建议"></div>
+        <p class="search-suggest-foot" id="suggestFoot"></p>
+      </section>
+
+      <!-- 结果态：活动与快匹配严格分组，不混排 -->
+      <section class="search-results" id="searchResults" aria-labelledby="resultTitle" hidden>
+        <header class="search-results__head">
+          <p class="search-results__kicker"><span aria-hidden="true"></span>搜索结果</p>
+          <h2 id="resultTitle">关于「<span id="resultQuery"></span>」</h2>
+          <p class="search-results__summary" id="resultSummary" role="status" aria-live="polite"></p>
+        </header>
+
+        <div class="search-tabs" id="searchTabs" role="tablist" aria-label="搜索结果分组">
+          <span class="search-tabs__ink" id="searchTabInk" aria-hidden="true"></span>
+          <button class="search-tab" id="searchTabActivity" type="button" role="tab" data-group="activity" aria-selected="true" aria-controls="activityGroup" tabindex="0">活动</button>
+          <button class="search-tab" id="searchTabMatch" type="button" role="tab" data-group="match" aria-selected="false" aria-controls="matchGroup" tabindex="-1">快匹配</button>
+        </div>
+
+        <div class="search-result-panels" id="searchResultPanels">
+          <section class="search-activity-group" id="activityGroup" role="tabpanel" aria-labelledby="searchTabActivity" hidden>
+            <div class="search-group-head">
+              <div class="search-group-title">
+                <span class="search-group-icon search-group-icon--coral" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M8 14h3v3H8z"/></svg>
+                </span>
+                <div>
+                  <h3>活动</h3>
+                  <p id="activityGroupMeta">和同频的人一起出发</p>
+                </div>
+              </div>
+              <button class="search-sort" id="activitySort" type="button" data-sort="activity" aria-label="切换活动排序，当前综合排序">
+                <span>综合排序</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M17 4v16M17 20l-3-3M17 20l3-3"/></svg>
+              </button>
+            </div>
+            <div class="search-feed-stream" id="activityResults"></div>
+            <p class="search-group-empty" id="activityGroupEmpty" hidden>这里暂时没有匹配的活动，切到「快匹配」看看同频的搭子。</p>
+          </section>
+
+          <section class="search-match-band" id="matchGroup" role="tabpanel" aria-labelledby="searchTabMatch" hidden>
+            <div class="search-group-head">
+              <div class="search-group-title">
+                <span class="search-group-icon search-group-icon--lime" aria-hidden="true">
+                  <i class="search-radar-dot"></i>
+                  <svg viewBox="0 0 24 24"><path d="M13.5 2 5.8 13h5.1L10 22l8.2-12h-5.4L13.5 2Z"/></svg>
+                </span>
+                <div>
+                  <h3 id="matchGroupTitle">快匹配</h3>
+                  <p id="matchGroupMeta">此刻正在等搭子</p>
+                </div>
+              </div>
+              <button class="search-sort" id="matchSort" type="button" data-sort="match" aria-label="切换快匹配排序，当前综合排序">
+                <span>综合排序</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M17 4v16M17 20l-3-3M17 20l3-3"/></svg>
+              </button>
+            </div>
+            <div class="search-nearby-list" id="matchResults" role="feed" aria-label="快匹配搜索结果"></div>
+            <div class="search-match-sentinel" id="matchSentinel" role="status" aria-live="polite">
+              <span class="search-match-sentinel__spinner" aria-hidden="true"></span>
+              <span id="matchSentinelText">继续上滑，加载更多…</span>
+            </div>
+            <div class="search-match-band__foot">
+              <span><i class="search-band-live" aria-hidden="true"></i>剩余时间实时更新</span>
+              <a href="./match.html">去快匹配看看 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6.5 18.5 12 13 17.5"/></svg></a>
+            </div>
+            <p class="search-group-empty" id="matchGroupEmpty" hidden>此刻没有正在等待的快匹配，切到「活动」逛逛校园活动。</p>
+          </section>
+
+          <div class="search-empty" id="searchEmpty" hidden>
+            <div class="search-empty__art" aria-hidden="true">
+              <span class="search-empty__ring"></span>
+              <span class="search-empty__ring search-empty__ring--two"></span>
+              <span class="search-empty__core"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.6 4.6"/></svg></span>
+              <i class="search-empty__dot"></i>
+            </div>
+            <h3>没找到「<span id="emptyQuery"></span>」相关的同频信号</h3>
+            <p>换个更宽泛的词试试，或者从这些校园灵感出发。</p>
+            <div class="search-empty__chips" id="emptyChips"></div>
+            <button class="search-empty__reset" id="emptyReset" type="button">清空重搜</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="search-toast" id="searchToast" role="status" aria-live="polite"></div>
+  </main>
+  <canvas class="search-orbit-canvas" id="searchOrbit" aria-hidden="true"></canvas>
+</body>
+
+</html>

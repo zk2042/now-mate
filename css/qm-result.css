@@ -1,0 +1,361 @@
+@import url('./gathering.css');
+
+.result-hero {
+  min-height: calc(100svh - var(--gather-rail) - var(--safe-top) - var(--safe-bottom) - var(--qm-gutter));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--gather-gap) var(--qm-gutter) 0;
+  gap: var(--gather-gap);
+  justify-content: space-evenly;
+}
+
+.result-heading {
+  text-align: center;
+}
+
+#resultTitle {
+  font-size: var(--gather-heading);
+  line-height: 1.22;
+  font-weight: 900;
+  letter-spacing: -.045em;
+}
+
+.result-heading p,
+.closed p,
+#resultSheet p {
+  margin-top: var(--match-gap);
+  color: var(--qm-muted);
+  font-size: var(--match-body);
+  line-height: 1.65;
+}
+
+#matchResult {
+  width: 100%;
+  text-align: center;
+}
+
+#successMembers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: var(--gather-gap);
+}
+
+#successMembers li {
+  flex: 0 0 50%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.gathering main #successMembers img {
+  width: var(--gather-portrait);
+  height: var(--gather-portrait);
+  border: 0;
+}
+
+#successMembers .member-name {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: var(--match-gap);
+  max-width: 90%;
+  font-size: var(--match-subtitle);
+  overflow-wrap: anywhere;
+}
+
+.member-name .icon-shidirenzheng {
+  flex: none;
+  color: var(--result-verified-ink);
+  font-size: var(--result-verified-icon);
+  line-height: 1;
+}
+
+#matchResult .result-activity {
+  display: grid;
+  gap: .3em;
+  margin-top: var(--qm-block);
+  font-size: var(--match-body);
+}
+
+#successStart {
+  color: var(--qm-muted);
+}
+
+.result-actions {
+  width: 100%;
+  display: grid;
+  gap: .3em;
+  margin-top: var(--match-gap);
+}
+
+.gathering .qm-result .primary,
+.gathering .qm-result .secondary {
+  width: 100%;
+  border-radius: var(--radius-pill);
+  color: var(--gather-paper);
+  font-weight: 800;
+  font-size: var(--match-subtitle);
+  background: var(--ink);
+  min-height: var(--gather-button);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--qm-r-xs);
+}
+
+.gathering .qm-result .secondary {
+  background: var(--qm-card);
+  color: var(--ink);
+  border: 1px solid var(--qm-hair);
+  font-size: var(--match-body);
+}
+
+#matchHistory {
+  width: min(88%, var(--page-width));
+  padding: var(--qm-gutter);
+  border: 0;
+  border-radius: var(--qm-r-lg);
+  background: var(--qm-bg);
+  color: var(--ink);
+  box-shadow: var(--gather-shadow);
+}
+
+#matchHistory h2 {
+  font-size: var(--match-subtitle);
+  margin-bottom: var(--qm-gap);
+}
+
+#recentMatch {
+  color: var(--qm-muted);
+  font-size: var(--match-body);
+}
+
+.party {
+  position: fixed;
+  z-index: var(--z-nav);
+  top: var(--safe-top);
+  width: min(100%, var(--page-width));
+  pointer-events: none;
+  animation: party var(--gather-party) linear forwards;
+}
+
+@keyframes party {
+
+  0%,
+  80% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+#resultSheet {
+  padding: var(--qm-block) var(--qm-gutter);
+  scroll-margin-top: calc(var(--gather-rail) + var(--safe-top));
+  outline: none;
+}
+
+#resultSheet h2 {
+  font-size: var(--text-section);
+  margin-block: var(--match-section);
+}
+
+#resultSheet .ticket div {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--match-gap);
+  padding-block: var(--qm-gap);
+  border-bottom: 1px solid var(--qm-hair);
+  font-size: var(--match-body);
+}
+
+.ticket dt {
+  color: var(--qm-muted);
+  font-weight: 400;
+}
+
+.ticket dd {
+  min-width: 0;
+  margin: 0;
+  text-align: right;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+#successPeopleList {
+  display: grid;
+  gap: var(--member-spacing);
+}
+
+.member-card {
+  display: grid;
+  gap: 16px;
+  padding: 18px var(--member-inset) 9px;
+  border-radius: var(--member-radius);
+  background: #fdfcf9;
+  box-shadow: var(--shadow-card);
+}
+
+.member-card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--match-space);
+}
+
+.gathering .member-card__head img,
+.gathering main #successPeopleList .member-card__head img {
+  flex: none;
+  width: var(--member-portrait);
+  height: var(--member-portrait);
+  border: 2px solid var(--member-white);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.member-card__copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .2em var(--match-gap);
+}
+
+.member-card__copy .member-name {
+  display: flex;
+  align-items: center;
+  gap: var(--qm-r-xs);
+  font-size: var(--text-section);
+  font-weight: 850;
+  letter-spacing: -.025em;
+}
+
+.member-card__copy .member-name span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.member-card__school {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px 6px;
+  color: var(--qm-muted);
+  font-size: var(--match-body);
+  overflow-wrap: anywhere;
+}
+
+.member-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-block: var(--match-gap);
+}
+
+.member-metrics>div+div {
+  padding-inline-start: var(--match-gap);
+  border-inline-start: 1px solid var(--member-rule);
+}
+
+.member-metrics dt {
+  color: var(--member-olive);
+  font-size: var(--text-small);
+  font-weight: 650;
+}
+
+.member-metrics dd {
+  margin-top: .15em;
+  font-size: var(--member-number);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-metrics dd span {
+  margin-inline-start: .22em;
+  font-size: var(--text-small);
+  letter-spacing: 0;
+}
+
+.member-card__footer {
+  display: flex;
+  align-items: center;
+  margin-top: calc(-1 * var(--match-gap));
+}
+
+.gathering main .member-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--qm-r-xs);
+  min-height: var(--match-target);
+  margin-inline-start: auto;
+  color: var(--member-olive);
+  font-weight: 800;
+}
+
+.member-card__more .iconfont {
+  line-height: 1;
+}
+
+.member-card__more .member-card__chevron {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 200ms var(--qm-ease, ease);
+}
+
+.member-card__more:active .member-card__chevron {
+  transform: translateX(3px);
+}
+
+#successPeopleEmpty {
+  color: var(--qm-muted);
+}
+
+#resultSheet .primary {
+  margin-top: var(--qm-block);
+}
+
+#moreMatches {
+  width: 100%;
+}
+
+.closed {
+  width: 100%;
+  text-align: center;
+}
+
+#closedMetrics {
+  display: flex;
+  justify-content: space-around;
+  padding-bottom: var(--match-gap);
+}
+
+#closedMetrics dt {
+  color: var(--qm-muted);
+  font-size: var(--text-small);
+}
+
+#closedMetrics dd {
+  margin-top: .35em;
+  font-size: var(--text-section);
+  font-weight: 800;
+}
+
+@media (max-height: 720px) {
+  .result-hero {
+    gap: var(--match-gap);
+  }
+}

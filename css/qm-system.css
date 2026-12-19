@@ -1,0 +1,1653 @@
+/* ============================================================================
+   JIDA · 快匹配 Quick Match —「信号 Signal」视觉子系统
+   所有快匹配页面共用：need / publish / matching / result / room / match 浏览
+   依赖：variables.css → base.css → components.css（品牌基础层）
+   ========================================================================== */
+
+/* ---------- 1. 令牌 ------------------------------------------------------- */
+
+.qm {
+  /* 表面：纸面（编辑、填写） / 岩面（实时运行） */
+  --qm-paper: var(--paper);
+  --qm-paper-2: #f7f4ec;
+  --qm-rock: #151715;
+  --qm-rock-2: #1c1f1b;
+  --qm-rock-3: #262a25;
+  --qm-chalk: #fffdf6;
+  --qm-silver: #cbcec3;
+  --qm-fog: #8e938a;
+
+  --qm-lime: var(--lime);
+  --qm-lime-deep: #a8d94a;
+  --qm-lime-soft: #eaf3d8;
+  --qm-coral: var(--coral);
+  --qm-coral-soft: #ffe6dd;
+
+  --qm-line: color-mix(in srgb, var(--ink) 13%, var(--qm-paper));
+  --qm-line-strong: color-mix(in srgb, var(--ink) 26%, var(--qm-paper));
+  --qm-line-dark: rgb(255 253 246 / 13%);
+  --qm-line-dark-strong: rgb(255 253 246 / 28%);
+
+  /* 每页由 .qm--paper / .qm--rock 覆写，组件只读这三项 */
+  --qm-bg: var(--qm-paper);
+  --qm-fg: var(--ink);
+  --qm-muted: var(--muted);
+  --qm-card: var(--card);
+  --qm-hair: var(--qm-line);
+  --qm-accent: var(--qm-lime);
+  --qm-on-accent: var(--ink);
+  --qm-shadow: 0 14px 34px rgba(52, 43, 30, .1);
+  --qm-shadow-soft: 0 6px 18px rgba(52, 43, 30, .07);
+
+  /* 尺度 */
+  --qm-w: 430px;
+  --qm-gutter: clamp(18px, 5vw, 22px);
+  --qm-gap: 12px;
+  --qm-block: 26px;
+  --qm-r-xs: 8px;
+  --qm-r-sm: 12px;
+  --qm-r-md: 16px;
+  --qm-r-lg: 22px;
+  --qm-r-xl: 24px;
+  --qm-ease: cubic-bezier(.22, 1, .36, 1);
+  --qm-ease-air: cubic-bezier(.16, 1, .3, 1);
+  --qm-ease-press: cubic-bezier(.3, 0, .2, 1);
+  --qm-ease-land: cubic-bezier(.34, 1.56, .64, 1);
+  --qm-ease-exit: cubic-bezier(.4, 0, 1, 1);
+  --qm-fast: .18s;
+  --qm-med: .3s;
+  --qm-t-press: .09s;
+  --qm-t-fast: .18s;
+  --qm-t-hold: .24s;
+  --qm-t-mid: .3s;
+  --qm-t-air: .48s;
+  --qm-t-land: .64s;
+  --qm-t-photo: .72s;
+  --qm-t-clock: .32s;
+  --qm-tap: 46px;
+}
+
+.qm--paper {
+  --qm-bg: var(--qm-paper);
+  --qm-fg: var(--ink);
+  --qm-muted: var(--muted);
+  --qm-card: #fff;
+  --qm-hair: var(--qm-line);
+}
+
+.qm--rock {
+  --qm-bg: var(--qm-rock);
+  --qm-fg: var(--qm-chalk);
+  --qm-muted: var(--qm-fog);
+  --qm-card: var(--qm-rock-2);
+  --qm-hair: var(--qm-line-dark);
+  --qm-shadow: 0 18px 40px rgba(0, 0, 0, .38);
+  --qm-shadow-soft: 0 8px 22px rgba(0, 0, 0, .28);
+  background: var(--qm-rock);
+  color: var(--qm-chalk);
+}
+
+/* ---------- 2. 骨架 ------------------------------------------------------- */
+
+body.qm {
+  margin: 0;
+  color: var(--qm-fg);
+  background: var(--qm-bg);
+  font-family: var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 100vh;
+}
+
+body.qm--paper {
+  background: var(--surface-outer);
+}
+
+.qm-shell {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: var(--qm-w);
+  margin-inline: auto;
+  min-height: 100svh;
+  background: var(--qm-bg);
+  color: var(--qm-fg);
+  padding-bottom: calc(var(--qm-gutter) + var(--safe-bottom));
+  overflow-x: clip;
+}
+
+.qm-shell--nav {
+  padding-bottom: calc(var(--tabbar-height) + 26px + var(--safe-bottom));
+}
+
+.qm-shell--bar {
+  padding-bottom: calc(104px + var(--safe-bottom));
+}
+
+.qm-main {
+  padding-inline: var(--qm-gutter);
+}
+
+.qm-stack {
+  display: grid;
+  gap: var(--qm-gap);
+}
+
+.qm-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.qm-row--between {
+  justify-content: space-between;
+}
+
+.qm-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qm [hidden]:not(.publish-fold) {
+  display: none !important;
+}
+
+/* 信号场：岩面上的同心弧与呼吸点 */
+.qm-field {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 460px;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.qm-field::before {
+  content: "";
+  position: absolute;
+  inset: -180px -90px auto;
+  height: 620px;
+  background:
+    repeating-radial-gradient(circle at 50% 8%, transparent 0 58px, var(--qm-line-dark) 58px 59px);
+  opacity: .55;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 42%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 0 42%, transparent 82%);
+}
+
+.qm-field::after {
+  content: "";
+  position: absolute;
+  right: -60px;
+  top: -40px;
+  width: 250px;
+  height: 250px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--qm-lime) 26%, transparent), transparent 68%);
+  filter: blur(6px);
+}
+
+/* ---------- 3. 顶栏 ------------------------------------------------------- */
+
+.qm-bar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--home-topbar-height) + var(--safe-top));
+  padding: var(--safe-top) var(--qm-gutter) 0;
+  background: color-mix(in srgb, var(--qm-bg) 88%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+  border-bottom: 1px solid #f1f0eb;
+}
+
+.qm-bar__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  white-space: nowrap;
+}
+
+.qm-bar__end {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.qm-bar__start {
+  display: flex;
+  justify-content: flex-start;
+  gap: 2px;
+}
+
+.qm-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  transition: background-color var(--qm-fast);
+}
+
+.qm-icon-btn svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qm-icon-btn:active {
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.qm--rock .qm-icon-btn {
+  background: rgb(255 253 246 / 8%);
+}
+
+.qm--rock .qm-icon-btn:active {
+  background: rgb(255 253 246 / 18%);
+}
+
+/* 悬浮在照片上的顶栏 */
+.qm-bar--over {
+  position: absolute;
+  inset: 0 0 auto;
+  background: none;
+  backdrop-filter: none;
+  color: #fff;
+}
+
+.qm-bar--over .qm-icon-btn {
+  background: rgb(12 14 12 / 42%);
+  backdrop-filter: blur(10px);
+  color: #fff;
+}
+
+/* ---------- 4. 排版 ------------------------------------------------------- */
+
+.qm-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--qm-muted);
+}
+
+.qm-display {
+  margin: 0;
+  font-size: clamp(32px, 8.4vw, 38px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.qm-h1 {
+  margin: 0;
+  font-size: clamp(24px, 6.4vw, 29px);
+  font-weight: 650;
+  line-height: 1.16;
+  letter-spacing: -.02em;
+  text-wrap: pretty;
+}
+
+.qm-h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+
+.qm-h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+}
+
+.qm-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.62;
+  color: var(--qm-muted);
+  text-wrap: pretty;
+}
+
+.qm-body {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+
+.qm-small {
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.qm-meta {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--qm-muted);
+}
+
+.qm-num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* 手绘荧光下划线的品牌签名 */
+.qm-mark {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+
+.qm-mark::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  right: -1%;
+  bottom: -.1em;
+  height: .26em;
+  border-radius: 100%;
+  background: color-mix(in srgb, var(--qm-lime) 88%, transparent);
+  transform: rotate(-.7deg);
+  z-index: -1;
+}
+
+.qm--rock .qm-mark::after {
+  background: color-mix(in srgb, var(--qm-lime) 72%, transparent);
+}
+
+.qm-sec {
+  display: grid;
+  gap: 11px;
+}
+
+.qm-sec__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.qm-sec__no {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  color: var(--qm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-rule {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--qm-hair);
+}
+
+/* ---------- 5. 按钮 ------------------------------------------------------- */
+
+.qm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 0 20px;
+  border: 1px solid transparent;
+  border-radius: var(--qm-r-sm);
+  background: transparent;
+  color: var(--qm-fg);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform var(--qm-fast) var(--qm-ease), background-color var(--qm-fast), opacity var(--qm-fast);
+}
+
+.qm-btn:active {
+  transform: scale(.972);
+}
+
+.qm-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 主按钮：黑底。青柠只允许出现在黑色表面上的字与细边，不做填充 */
+.qm-btn--lime {
+  background: var(--ink);
+  color: var(--qm-chalk);
+  border-color: transparent;
+}
+
+.qm--rock .qm-btn--lime {
+  background: var(--ink);
+  color: var(--qm-lime);
+  border-color: color-mix(in srgb, var(--qm-lime) 52%, transparent);
+}
+
+.qm-btn--ink {
+  background: var(--ink);
+  color: var(--qm-lime);
+}
+
+.qm-btn--paper {
+  background: var(--qm-card);
+  color: var(--qm-fg);
+  border-color: var(--qm-hair);
+  box-shadow: var(--qm-shadow-soft);
+}
+
+.qm-btn--line {
+  border-color: var(--qm-line-dark-strong);
+  color: var(--qm-fg);
+}
+
+.qm--paper .qm-btn--line {
+  border-color: var(--qm-line-strong);
+}
+
+.qm-btn--ghost {
+  color: var(--qm-fg);
+}
+
+.qm-btn--coral {
+  background: var(--qm-coral);
+  color: #fff;
+}
+
+.qm-btn--block {
+  width: 100%;
+}
+
+.qm-btn--sm {
+  min-height: 40px;
+  padding: 0 15px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+
+.qm-btn--sm svg {
+  width: 15px;
+  height: 15px;
+}
+
+.qm-btn:disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+
+/* ---------- 6. 胶囊 / 状态 ------------------------------------------------- */
+
+.qm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: var(--qm-r-xs);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.qm-pill--lime {
+  background: var(--qm-lime);
+  color: var(--ink);
+}
+
+.qm-pill--coral {
+  background: color-mix(in srgb, var(--qm-coral) 16%, transparent);
+  color: var(--qm-coral);
+}
+
+.qm-pill--soft {
+  background: color-mix(in srgb, var(--qm-lime) 20%, transparent);
+  color: color-mix(in srgb, var(--qm-lime) 62%, var(--ink));
+}
+
+.qm-pill--line {
+  border-color: currentColor;
+  color: var(--qm-muted);
+}
+
+.qm-pill--rock {
+  background: rgb(12 14 12 / 62%);
+  color: var(--qm-chalk);
+  backdrop-filter: blur(8px);
+}
+
+.qm-pill--ink {
+  background: var(--ink);
+  color: var(--qm-chalk);
+}
+
+.qm--rock .qm-pill--soft {
+  background: color-mix(in srgb, var(--qm-lime) 15%, transparent);
+  color: var(--qm-lime);
+}
+
+.qm-dot {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--qm-lime);
+}
+
+.qm-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--qm-lime) 70%, transparent);
+  animation: qm-ping 2.4s ease-out infinite;
+}
+
+.qm-dot--coral {
+  background: var(--qm-coral);
+}
+
+/* 纸面弹层里的小圆点不用青柠 */
+.qm-sheet .qm-dot {
+  background: var(--ink);
+}
+
+.qm-sheet .qm-dot::after {
+  border-color: color-mix(in srgb, var(--ink) 36%, transparent);
+}
+
+.qm-dot--coral::after {
+  border-color: color-mix(in srgb, var(--qm-coral) 70%, transparent);
+}
+
+@keyframes qm-ping {
+  0% {
+    transform: scale(.5);
+    opacity: .9;
+  }
+
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+/* 座席点：已确认 / 空缺 */
+.qm-seats {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.qm-seat {
+  width: 8px;
+  height: 8px;
+  border: 1px solid color-mix(in srgb, currentColor 42%, transparent);
+  border-radius: 50%;
+}
+
+.qm-seat.is-on {
+  border-color: transparent;
+  background: var(--qm-lime);
+}
+
+.qm-seat.is-gap {
+  border-color: var(--qm-coral);
+  background: color-mix(in srgb, var(--qm-coral) 30%, transparent);
+}
+
+/* ---------- 7. 卡片 / 航线 ------------------------------------------------ */
+
+.qm-card {
+  display: block;
+  padding: 18px;
+  border: 1px solid var(--qm-hair);
+  border-radius: var(--qm-r-lg);
+  background: var(--qm-card);
+  color: inherit;
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.qm-card--flat {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--qm-fg) 4%, var(--qm-bg));
+}
+
+.qm--rock .qm-card--flat {
+  background: rgb(255 253 246 / 5%);
+}
+
+.qm-card--lime {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--qm-chalk);
+}
+
+.qm-card--tint {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--qm-fg) 5%, var(--qm-bg));
+}
+
+.qm--rock .qm-card--tint {
+  background: rgb(255 253 246 / 5%);
+}
+
+.qm-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-top: 1px solid var(--qm-hair);
+}
+
+.qm-facts__cell {
+  min-width: 0;
+  padding: 12px 0 2px;
+}
+
+.qm-facts__cell:nth-child(even) {
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--qm-hair);
+}
+
+.qm-facts__cell:nth-child(n + 3) {
+  border-top: 1px solid var(--qm-hair);
+  margin-top: 10px;
+}
+
+.qm-facts dt {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  color: var(--qm-muted);
+}
+
+.qm-facts dd {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+
+.qm-route {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.qm-route__point {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+
+.qm-route__point--end {
+  border: 0;
+  background: var(--qm-lime);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--qm-lime) 22%, transparent);
+}
+
+.qm-route__line {
+  flex: 1 1 22px;
+  min-width: 16px;
+  height: 0;
+  border-top: 1px dashed color-mix(in srgb, currentColor 34%, transparent);
+}
+
+.qm-route__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qm-route__text--from {
+  flex: 0 1 auto;
+  max-width: 42%;
+  color: var(--qm-muted);
+}
+
+/* ---------- 8. 倒计时 ----------------------------------------------------- */
+
+.qm-clock {
+  display: inline-grid;
+  gap: 1px;
+  justify-items: start;
+}
+
+.qm-clock__label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--qm-muted);
+}
+
+.qm-clock__time {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--qm-fg);
+}
+
+.qm-clock--live .qm-clock__time {
+  color: var(--qm-lime);
+}
+
+.qm-clock--warn .qm-clock__time {
+  color: var(--qm-coral);
+}
+
+.qm-monument {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.qm-monument__time {
+  font-size: clamp(56px, 16vw, 68px);
+  font-weight: 800;
+  line-height: .86;
+  letter-spacing: -.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--qm-lime);
+}
+
+.qm-monument__caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--qm-muted);
+}
+
+.qm-track {
+  width: 100%;
+  height: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--qm-fg) 12%, transparent);
+  overflow: hidden;
+}
+
+.qm-track>i {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--qm-lime);
+  transform-origin: left center;
+  transition: transform var(--qm-t-clock) var(--qm-ease);
+}
+
+.qm-track--coral>i {
+  background: var(--qm-coral);
+}
+
+/* ---------- 9. 雷达 ------------------------------------------------------- */
+
+.qm-radar {
+  position: relative;
+  width: min(74vw, 268px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+
+.qm-radar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle, transparent 0 22%, var(--qm-line-dark) 22% calc(22% + 1px)),
+    radial-gradient(circle, color-mix(in srgb, var(--qm-lime) 12%, transparent), transparent 66%);
+  -webkit-mask-image: radial-gradient(circle, #000 62%, transparent 78%);
+  mask-image: radial-gradient(circle, #000 62%, transparent 78%);
+}
+
+.qm-radar::after {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent 0 62%, color-mix(in srgb, var(--qm-lime) 34%, transparent) 84%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 34%, #000 36% 100%);
+  mask-image: radial-gradient(circle, transparent 0 34%, #000 36% 100%);
+  animation: qm-sweep-ping 6.8s var(--qm-ease) infinite;
+  z-index: -1;
+}
+
+@keyframes qm-sweep-ping {
+  0% {
+    opacity: 0;
+    transform: rotate(0deg);
+  }
+
+  6% {
+    opacity: .9;
+  }
+
+  34% {
+    opacity: .9;
+    transform: rotate(70deg);
+  }
+
+  50%,
+  100% {
+    opacity: 0;
+    transform: rotate(70deg);
+  }
+}
+
+.qm-radar__ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.qm-radar__ring circle {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.qm-radar__core {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.qm-radar__pip {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  margin: -15px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--qm-rock);
+  background: var(--qm-rock-3);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--qm-lime) 42%, transparent);
+}
+
+.qm-radar__pip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---------- 10. 提示块 ---------------------------------------------------- */
+
+.qm-note {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: var(--qm-r-sm);
+  background: color-mix(in srgb, var(--qm-fg) 5%, var(--qm-bg));
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--qm-muted);
+}
+
+.qm-note b {
+  color: var(--qm-fg);
+  font-weight: 800;
+}
+
+.qm-note svg {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qm-note--safe {
+  background: color-mix(in srgb, var(--ink) 5%, var(--qm-bg));
+  color: color-mix(in srgb, var(--ink) 62%, var(--qm-bg));
+}
+
+.qm-note--safe svg {
+  color: #4f6b1f;
+}
+
+.qm--rock .qm-note {
+  background: rgb(255 253 246 / 6%);
+  color: var(--qm-silver);
+}
+
+.qm--rock .qm-note b {
+  color: var(--qm-chalk);
+}
+
+.qm-note--warn {
+  background: color-mix(in srgb, var(--qm-coral) 12%, var(--qm-bg));
+  color: color-mix(in srgb, var(--ink) 70%, var(--qm-bg));
+}
+
+.qm-note--warn svg {
+  color: var(--qm-coral);
+}
+
+/* ---------- 11. 分段控件 / 字段（发起表单用） ------------------------------ */
+
+.qm-seg {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--qm-fg) 6%, var(--qm-bg));
+}
+
+.qm-seg label {
+  display: block;
+  cursor: pointer;
+}
+
+.qm-seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qm-seg span {
+  display: grid;
+  place-items: center;
+  min-height: 38px;
+  border-radius: var(--radius-pill);
+  color: var(--qm-muted);
+  font-size: 12.5px;
+  font-weight: 750;
+  transition: background-color var(--qm-fast), color var(--qm-fast);
+}
+
+.qm-seg input:checked+span {
+  background: var(--qm-fg);
+  color: var(--qm-bg);
+}
+
+.qm--rock .qm-seg input:checked+span {
+  background: var(--qm-chalk);
+  color: var(--ink);
+}
+
+.qm-seg input:focus-visible+span {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.qm-input {
+  width: 100%;
+  min-height: var(--qm-tap);
+  padding: 10px 14px;
+  border: 1px solid var(--qm-hair);
+  border-radius: var(--qm-r-sm);
+  background: var(--qm-card);
+  color: var(--qm-fg);
+  font: inherit;
+  font-size: 16px;
+}
+
+.qm-input::placeholder {
+  color: var(--qm-muted);
+  opacity: .85;
+}
+
+/* ---------- 12. 底部动作区 ------------------------------------------------- */
+
+.qm-actionbar {
+  position: fixed;
+  z-index: 8;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--qm-w);
+  margin-inline: auto;
+  display: grid;
+  gap: 8px;
+  padding: 12px var(--qm-gutter) calc(12px + var(--safe-bottom));
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--qm-bg) 86%, transparent) 26%, var(--qm-bg) 62%);
+}
+
+.qm--rock .qm-actionbar {
+  background: linear-gradient(180deg, transparent, var(--qm-rock) 30%, var(--qm-rock));
+}
+
+.qm-actionbar__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- 13. 底部弹层 -------------------------------------------------- */
+
+.qm-sheet-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(14 16 14 / 52%);
+  backdrop-filter: blur(4px);
+}
+
+.qm-sheet-layer.is-open {
+  display: flex;
+}
+
+.qm-sheet {
+  width: 100%;
+  max-width: var(--qm-w);
+  max-height: min(88dvh, calc(100dvh - var(--safe-top) - 8px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px var(--qm-gutter) calc(18px + var(--safe-bottom));
+  border-radius: var(--qm-r-xl) var(--qm-r-xl) 0 0;
+  background: var(--qm-paper);
+  color: var(--ink);
+  box-shadow: 0 -18px 48px rgba(0, 0, 0, .26);
+  animation: qm-sheet-in var(--qm-med) var(--qm-ease);
+}
+
+@keyframes qm-sheet-in {
+  from {
+    transform: translateY(28px);
+    opacity: .4;
+  }
+}
+
+.qm-sheet__grab {
+  width: 38px;
+  height: 4px;
+  margin: 6px auto 14px;
+  border-radius: 4px;
+  background: #dedbd1;
+}
+
+.qm-sheet__head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.qm-sheet__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.qm-sheet__sub {
+  margin: 5px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.qm-sheet__close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0eee7;
+  color: #4b4d45;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.qm-sheet__body {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* ---------- 14. 导航（沿用品牌缺口导航） ---------------------------------- */
+
+.qm-nav--rock {
+  --nav-surface: var(--qm-rock-2);
+  --nav-ink: var(--qm-fog);
+  --nav-active: var(--qm-lime);
+  --nav-focus: var(--qm-lime);
+}
+
+.qm-nav--rock.jida-nav::before {
+  box-shadow: 0 -1px 0 rgb(255 253 246 / 12%);
+}
+
+/* ---------- 15. 轻提示 ----------------------------------------------------- */
+
+.qm-toast {
+  position: fixed;
+  z-index: 60;
+  left: 50%;
+  bottom: calc(24px + var(--safe-bottom));
+  translate: -50% 10px;
+  opacity: 0;
+  pointer-events: none;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: rgb(20 23 20 / 94%);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .24);
+  transition: opacity var(--qm-fast), translate var(--qm-fast);
+}
+
+.qm-toast.is-on {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* ---------- 16. 焦点 / 动效偏好 ------------------------------------------ */
+
+.qm :focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--qm-fg) 70%, transparent);
+  outline-offset: 2px;
+}
+
+.qm-btn:focus-visible,
+.qm-icon-btn:focus-visible {
+  outline-color: var(--ink);
+}
+
+.qm--rock :focus-visible {
+  outline-color: var(--qm-lime);
+}
+
+.qm--rock .qm-btn--lime:focus-visible,
+.qm-nav--rock .tab:focus-visible {
+  outline-color: var(--qm-chalk);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .qm *,
+  .qm *::before,
+  .qm *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .qm {
+    --qm-gutter: 15px;
+  }
+
+  .qm-btn {
+    padding-inline: 16px;
+    font-size: 14px;
+  }
+}
+
+/* ---------- 17. 可加入的对象行（相似检查 / 相关急寻） -------------------- */
+
+.qm-pick {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid var(--qm-line);
+  border-radius: var(--qm-r-md);
+  background: #fffdfb;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+}
+
+.qm-pick:active {
+  background: #f8f5ee;
+}
+
+.qm-pick img {
+  width: 58px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: block;
+  background: #ece7db;
+}
+
+.qm-pick__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.qm-pick__title {
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.25;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.qm-pick__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qm-pick__meta time {
+  color: var(--ink);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.qm-pick__go {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 7px 11px;
+  border-radius: var(--qm-r-xs);
+  background: var(--ink);
+  color: var(--qm-chalk);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.qm-group {
+  display: grid;
+  gap: 7px;
+}
+
+.qm-group__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qm-group__label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--divider);
+}
+
+/* ---------- 18. 选项卡（结果页三条出路） -------------------------------- */
+
+.qm-opt {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 14px;
+  border: 1px solid var(--qm-line);
+  border-radius: var(--qm-r-lg);
+  background: var(--qm-card);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  text-decoration: none;
+  transition: transform var(--qm-fast) var(--qm-ease), background-color var(--qm-fast);
+}
+
+.qm-opt:active {
+  transform: scale(.985);
+}
+
+.qm-opt__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: color-mix(in srgb, var(--ink) 74%, transparent);
+}
+
+.qm-opt__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qm-opt__copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.qm-opt__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+}
+
+.qm-opt__sub {
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--qm-muted);
+}
+
+.qm-opt__arrow {
+  display: grid;
+  place-items: center;
+  color: var(--qm-muted);
+}
+
+.qm-opt__arrow svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.qm-opt--primary {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--qm-chalk);
+}
+
+.qm-opt--primary .qm-opt__icon {
+  background: rgb(255 253 246 / 14%);
+  color: var(--qm-chalk);
+}
+
+.qm-opt--primary .qm-opt__sub {
+  color: rgb(255 253 246 / 68%);
+}
+
+.qm-opt--primary .qm-opt__arrow {
+  color: var(--qm-chalk);
+}
+
+.qm-opt--quiet {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* ---------- 19. 弹层底部按钮组 ------------------------------------------- */
+
+.qm-sheet__actions {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.qm-sheet__row {
+  display: flex;
+  gap: 8px;
+}
+
+.qm-sheet__row>* {
+  flex: 1;
+}
+
+/* ---------- 20. 关键帧与入场工具类 --------------------------------------- */
+
+@keyframes qm-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.qm-rise-in {
+  animation: qm-rise-in var(--qm-t-mid) var(--qm-ease-air) both;
+}
+
+@keyframes qm-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(.92);
+  }
+}
+
+.qm-arrive {
+  animation: qm-arrive .28s var(--qm-ease) both;
+}
+
+/* 全页唯一允许的那次回弹，只给「落定」用 */
+@keyframes qm-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(.985);
+  }
+}
+
+@keyframes qm-draw {
+  from {
+    transform: scaleX(0) rotate(-.7deg);
+  }
+
+  to {
+    transform: scaleX(1) rotate(-.7deg);
+  }
+}
+
+@keyframes qm-gap-ring {
+  0% {
+    opacity: .7;
+    transform: scale(.7);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes qm-halo {
+  0% {
+    opacity: 0;
+    transform: scale(.96);
+  }
+
+  40% {
+    opacity: .8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+}
+
+@keyframes qm-num-out {
+  to {
+    opacity: 0;
+    transform: translateY(-.3em);
+  }
+}
+
+@keyframes qm-num-in {
+  from {
+    opacity: .2;
+    transform: translateY(.3em);
+  }
+}
+
+/* 空缺席位的「一次呼吸」，只用于部分成行 */
+.qm-seat {
+  position: relative;
+}
+
+.qm-seat.is-gap::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid var(--qm-coral);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.qm-result--partial .qm-seat.is-gap::after {
+  animation: qm-gap-ring 1.8s var(--qm-ease) .22s 1;
+}
+
+/* 弹层退场：不要直接 display:none 硬切 */
+.qm-sheet-layer.is-closing {
+  animation: qm-layer-out .16s var(--qm-ease-exit) forwards;
+}
+
+.qm-sheet-layer.is-closing .qm-sheet {
+  animation: qm-sheet-out .18s var(--qm-ease-exit) forwards;
+}
+
+@keyframes qm-layer-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes qm-sheet-out {
+  to {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+/* ---------- 21. 低端机降级 ----------------------------------------------- */
+
+.qm-lite .qm-radar::after,
+.qm-lite .qm-dot::after,
+.qm-lite .qm-field::after {
+  animation: none !important;
+  display: none;
+}
+
+.qm-lite .qm-bar {
+  backdrop-filter: none;
+  background: var(--qm-bg);
+}
+
+.qm-lite .qm-need-photo,
+.qm-lite .qm-hero-photo {
+  transform: none !important;
+}
+
+.qm-lite .qm-btn:active,
+.qm-lite .qm-opt:active,
+.qm-lite .qm-pick:active {
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .qm-radar::after,
+  .qm-dot::after,
+  .qm-seat.is-gap::after {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+
+  .qm-sheet-layer.is-closing,
+  .qm-sheet-layer.is-closing .qm-sheet {
+    animation: none !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation: none !important;
+  }
+}
