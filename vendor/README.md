@@ -42,3 +42,12 @@
 - 搜索页顶栏搜索图标复用与首页相同的 `iconfont icon-sousuo` 字形（`\e620`、14px），字体文件本地化为 `assets/iconfont/jida-icons.woff2`；其余搜索、箭头、星芒、日历、等级徽章等使用内联 SVG，不请求外部 iconfont 样式。其它页面的既有 iconfont 引用不受影响。
 
 以上改写代码均在 `css/activity-detail.css`、`js/activity-detail-motion.js` 中保留来源注释，配色、字体、圆角、文案与图标全部接入即搭自身 token。
+
+### 首页 / 快匹配浏览页 / 底部导航动效（2026-12-19）的 DSH 与社区配方
+
+- **Blur Fade（模糊淡入）**：改写自 Magic UI Blur Fade（MIT，© Magic UI，https://github.com/magicuidesign/magicui）的实现思路（经 DSH `blur-fade` 配方）：按 `--i` 错峰从 `opacity:0 + translateY + blur` 锐化进入。首页用于 Hero 三行标题（`jm-blur-rise`）、副文案、快捷入口卡与折下标题/按钮；快匹配用于工具栏标题、卡片标题与卡片逐层揭示（`css/home-motion.css`、`css/match-browse-motion.css`）。卡片不使用 blur，列表/标题以外只做轻上浮。
+- **Magic Card（聚光卡片）**：改写自 Magic UI Magic Card（MIT，经 DSH `magic-card`）——`js/jida-motion-kit.js` 的 `bindSpotlight` 只写 `--mc-x/y/o`，rAF 指数逼近，离开只降亮度。目前仅用于首页快捷入口卡（`.action-spot`，青柠/白珊瑚柔光，仅精细指针）；**快匹配浏览页的卡片聚光已按最新反馈完全移除**（`match.html` 不再加载 `jida-motion-kit.js`，`match-browse-motion.js/css` 不再创建/定义 `.match-spot`）。
+- **Magnetic Button（磁吸按钮）**：改写自 Motion Primitives Magnetic（MIT，© Julien Thibeaut / ibelick，经 DSH `magnetic-button`）——`bindMagnetic` 让元素在指针靠近时以指数阻尼轻跟随、离开回弹归零。用于首页快捷入口箭头（±约 8px）与「查看更多」链接（约 ±6px）；不改变占位与热区。
+- **Bouncy Tab Bar（弹跳标签栏）**：改写自 DSH `tabbar-bounce` 纯 CSS 配方，按反馈最终只保留图标轻弹段（压缩→跳起 **5px**→落地回弹）。`js/jida-nav-motion.js` 在页面载入时让当前 active 图标弹一次，点击当前项再弹一次；跨文档链接不拦截、不伪造共享滑块/胶囊；已移除浅青柠背景胶囊、快匹配中置按钮额外青柠光环、点击水波与按压缩放。三页（首页 / 快匹配 / 活动发现）共用 `css/jida-nav-motion.css`、`js/jida-nav-motion.js`。
+- **能力分档**：`js/jida-motion-env.js` 首帧检测 `prefers-reduced-motion`、`saveData`、2G/3G、`deviceMemory<=2`、`hardwareConcurrency<=2`，统一加 `motion-lite`；首页 `home-motion.css/js` 与快匹配 `match-browse-motion.css/js` 在降级下关闭位移动画/指针光斑/磁吸/视差/环境光循环，内容立即可见；无 JS 或观察器不可用时同样保持默认可见和可点击。
+- **参考而非照搬**：字节系产品的果冻 tab 反馈、内容流卡片渐进进入、详情返回不重播；haowallpaper 的 hover 微浮起/指针光斑/轻视差，均降强度并改为暖纸校园品牌语言。未引入 React/Three.js/新库，GSAP/Swiper 仍只用于既有活动发现页。

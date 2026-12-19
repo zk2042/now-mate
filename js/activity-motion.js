@@ -349,10 +349,10 @@
         break;
       case 'success': {
         const success = $('.act-success');
-        const seal = $('.act-success__seal');
+        const plane = $('.act-success__plane');
         const burst = $('#successBurst');
-        if (success && seal && burst) {
-          window.setTimeout(() => burstInside(burst, seal, 18), 200);
+        if (success && plane && burst) {
+          window.setTimeout(() => burstInside(burst, plane, 14), 300);
         }
         break;
       }

@@ -357,12 +357,16 @@ html.act-dialog-open body {
 }
 
 /* ---------- 成功回执 ---------- */
-.act-success__seal {
-  animation: act-seal-stamp .72s cubic-bezier(.22, 1.22, .36, 1) .12s both;
+.act-success__plane {
+  animation: act-plane-arrive .68s cubic-bezier(.22, 1.18, .36, 1) .14s both;
 }
 
-.act-success__check {
-  animation: act-check-pop .46s cubic-bezier(.34, 1.56, .64, 1) .44s both;
+.act-success__trail path {
+  animation: act-trail-draw .52s cubic-bezier(.22, .8, .3, 1) .34s both;
+}
+
+.act-success__stamp {
+  animation: act-success-rise .42s cubic-bezier(.22, 1, .36, 1) .4s both;
 }
 
 .act-success h2 {
@@ -392,36 +396,30 @@ html.act-dialog-open body {
   animation-delay: .42s;
 }
 
-@keyframes act-seal-stamp {
+@keyframes act-plane-arrive {
   0% {
     opacity: 0;
-    transform: scale(1.5);
+    transform: translate(-16px, 10px) rotate(-28deg) scale(.72);
   }
 
-  58% {
+  62% {
     opacity: 1;
-    transform: scale(.93);
-  }
-
-  82% {
-    transform: scale(1.03);
+    transform: translate(2px, -1px) rotate(-6deg) scale(1.03);
   }
 
   100% {
     opacity: 1;
-    transform: scale(1);
+    transform: translate(0, 0) rotate(-8deg) scale(1);
   }
 }
 
-@keyframes act-check-pop {
+@keyframes act-trail-draw {
   from {
-    opacity: 0;
-    transform: scale(.35) rotate(-16deg);
+    stroke-dashoffset: 1;
   }
 
   to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
+    stroke-dashoffset: 0;
   }
 }
 
@@ -466,8 +464,9 @@ html.act-dialog-open body {
   .act-dialog[open]::backdrop,
   .act-time-dialog[open],
   .act-time-dialog[open]::backdrop,
-  .act-success__seal,
-  .act-success__check,
+  .act-success__plane,
+  .act-success__trail path,
+  .act-success__stamp,
   .act-success h2,
   .act-success__desc,
   .act-receipt,

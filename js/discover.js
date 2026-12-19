@@ -642,7 +642,7 @@
   });
 
   $$('[data-demo-tab]').forEach(tab => {
-    tab.addEventListener('click', () => showToast(tab.dataset.demoTab + '入口暂未开放'));
+    tab.addEventListener('click', () => showToast(tab.dataset.demoTab + '功能待开发，敬请期待'));
   });
 
   /* ---------- 顶栏吸顶状态（与首页 app.js 同逻辑） ---------- */

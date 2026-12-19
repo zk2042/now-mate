@@ -90,5 +90,5 @@ document.querySelectorAll('.tabbar [data-tab]').forEach(tab => tab.addEventListe
   const name = tab.dataset.tab;
   if (name === '首页') return window.scrollTo({ top: 0 });
   if (name === '活动') return document.getElementById('recommend').scrollIntoView();
-  showToast(`${name}暂未开放`);
+  showToast(`${name}功能待开发，敬请期待`);
 }));

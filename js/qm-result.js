@@ -6,10 +6,10 @@
   const need = view.read();
   const state = slow ? need?.phase || 'missing' : qm.settle(need).state;
   if (state === 'matching') return location.replace(`./matching.html${query}`);
-  if (state === 'room') return location.replace(`./room.html${query}`);
+  // 活动房间尚未开发：不再跳转 room.html，保留匹配结果页；点击「进入房间」仅提示待开发。
   const partial = state === 'partial';
   const converted = need?.reason === 'converted';
-  const active = partial || state === 'success';
+  const active = partial || state === 'success' || state === 'room';
   el('resultShell').dataset.state = state;
   el('resultClose').href = home;
 
@@ -164,9 +164,9 @@
   function renderTicket() {
     const count = need.matched;
     const gap = need.total - count;
-    if (partial) heading(`还差 ${gap} 人`, `匹配时间已到，已加入的 ${count} 人可以先进入房间。`);
+    if (partial) heading(`还差 ${gap} 人`, `匹配时间已到，已加入的 ${count} 人可以先查看同行凭据。`);
     else if (gap) heading('找到搭子了！', `${count} 人已加入，还可继续招募 ${gap} 人。`);
-    else heading('匹配成功！', `${count} 人已匹配，进房间聊聊集合安排吧。`);
+    else heading('匹配成功！', `${count} 人已匹配，出发前记得核对同行凭据和集合安排。`);
     el('matchResult').hidden = false;
     el('successMembers').replaceChildren(...view.members(need).map(memberItem));
     el('successTitle').textContent = need.title;
@@ -200,7 +200,7 @@
       primary.dataset.act = 'activity';
       el('closedBrowse').textContent = '再发一条急寻';
       el('closedBrowse').dataset.act = 'retry';
-      el('closedWhy').textContent = '同学点击报名即可加入，人数凑齐后就可以进入房间商量集合安排。';
+      el('closedWhy').textContent = '同学点击报名即可加入，人数凑齐后就可以查看同行凭据和集合安排。';
     } else {
       const canceled = state === 'canceled';
       heading(canceled ? '已取消匹配' : '这次没匹配到', need.title);
@@ -232,7 +232,7 @@
   document.addEventListener('click', event => {
     const action = event.target.closest('[data-act]')?.dataset.act;
     switch (action) {
-      case 'room': location.href = `./room.html${query}`; break;
+      case 'room': qm.toast('房间功能待开发，敬请期待'); break;
       case 'activity': location.href = `./matching.html?activity=${encodeURIComponent(need.convertedTo)}`; break;
       case 'browse': location.replace(home); break;
       case 'publish': location.href = './publish.html?from=result'; break;

@@ -1,0 +1,169 @@
+/* ==========================================================================
+   即搭 · 快匹配浏览页动效（原生 CSS，配合 js/match-browse-motion.js）
+   与首页同一套动效语言：
+   - 背景氛围：墨岩底上极轻的青柠/珊瑚环境光缓慢漂移（只动 transform/opacity，全页仅此一处持续动画）。
+   - 工具栏与模式切换：标题/按钮渐入；切换单列/双列时图标弹转、当前可见卡片级联落位。
+   - 卡片渐进揭示：改写自 DSH「blur-fade」/ Magic UI Blur Fade（MIT）的错峰锐化 + 上浮；
+     仅首屏与首次进入视口的卡片播放，返回/切布局不重播；内容默认可见，不阻塞按钮响应。
+   - 卡片聚光已按最新反馈移除：不渲染 .match-spot、不写 --mc-x/y/o。
+   所有动效受 html.motion-lite 管控；spinner/循环不在此文件内。
+   ========================================================================== */
+
+.match-app {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--match-rock);
+}
+
+/* 极轻环境光：固定覆盖应用壳，不参与滚动与布局 */
+.match-app::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -12% -16%;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 38% at 86% 5%, rgba(201, 243, 106, .115), transparent 68%),
+    radial-gradient(42% 34% at 6% 92%, rgba(255, 121, 92, .095), transparent 72%),
+    radial-gradient(38% 28% at 62% 58%, rgba(201, 243, 106, .05), transparent 72%);
+  transform: translate3d(0, 0, 0) scale(1);
+  animation: jm-match-ambient 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+.match-tools,
+#matchScroller,
+.match-nav { position: relative; z-index: 1; }
+.match-tools { z-index: var(--z-header); }
+.match-nav { z-index: var(--z-nav); }
+
+/* 工具栏：标题与按钮依次入场；模式按钮按压弹转 */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-lite) .match-tools h1 { animation: jm-tool-title .56s .03s cubic-bezier(.2, .65, .3, 1) backwards; }
+  html:not(.motion-lite) .match-tools button { animation: jm-tool-in .48s cubic-bezier(.22, 1, .36, 1) backwards; }
+  html:not(.motion-lite) .match-tools button:nth-of-type(1) { animation-delay: .1s; }
+  html:not(.motion-lite) .match-tools button:nth-of-type(2) { animation-delay: .15s; }
+  html:not(.motion-lite) .match-tools button:nth-of-type(3) { animation-delay: .2s; }
+  html:not(.motion-lite) .match-tools button:nth-of-type(4) { animation-delay: .25s; }
+}
+
+.match-tools button {
+  transition: background-color .2s ease, color .2s ease, transform .24s cubic-bezier(.34, 1.56, .64, 1);
+}
+.match-tools button:active { transform: scale(.9); }
+.match-tools .match-mode { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07); }
+.match-tools .match-mode.is-toggling .iconfont { animation: jm-mode-swap .48s cubic-bezier(.34, 1.56, .64, 1) both; }
+.match-tools .match-mode .iconfont { transition: color .2s ease; }
+
+@media (hover: hover) and (pointer: fine) {
+  html:not(.motion-lite) .match-tools :is(.match-search, .match-mode):hover { background: var(--match-on-dark-line); color: var(--match-chalk); }
+  html:not(.motion-lite) .match-tools :is(.match-compose, .match-text):hover { color: #dcfa95; }
+}
+
+/* 布局切换：当前可见卡片轻级联（只作用于视口内可见卡片，不重排、不永久占用 transform） */
+html:not(.motion-lite) .match-feed .match-card.is-layout-in {
+  animation: jm-layout-in .42s cubic-bezier(.22, 1, .36, 1) calc(var(--jm-layout-i, 0) * 34ms) backwards;
+}
+
+/* 卡片渐进揭示：JS 只给首次进入视口的卡片加 .is-inview；未进入视口的才 armed 隐藏 */
+html:not(.motion-lite) .match-feed .match-card.is-armed :is(.match-photo, .match-headline, .match-brief, .match-people, .match-host, .match-card-actions) {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-photo img {
+    animation: jm-match-photo .96s cubic-bezier(.16, 1, .3, 1) backwards;
+  }
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-headline {
+    animation: jm-match-title .58s .08s cubic-bezier(.2, .65, .3, 1) backwards;
+  }
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-brief {
+    animation: jm-match-rise .56s .15s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-people {
+    animation: jm-match-rise .54s .21s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-host {
+    animation: jm-match-rise .54s .26s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+  html:not(.motion-lite) .match-feed .match-card.is-inview .match-card-actions {
+    animation: jm-match-rise .52s .31s cubic-bezier(.22, 1, .36, 1) backwards;
+  }
+}
+
+@keyframes jm-match-ambient {
+  0% { opacity: .62; transform: translate3d(-2.2%, -1.2%, 0) scale(1); }
+  100% { opacity: .96; transform: translate3d(2.2%, 2%, 0) scale(1.08); }
+}
+@keyframes jm-tool-title {
+  0% { opacity: 0; transform: translate3d(0, 8px, 0); filter: blur(5px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes jm-tool-in {
+  0% { opacity: 0; transform: translate3d(0, -6px, 0) scale(.92); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes jm-mode-swap {
+  0% { transform: scale(.7) rotate(-18deg); opacity: .35; }
+  55% { transform: scale(1.14) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(0); opacity: 1; }
+}
+@keyframes jm-layout-in {
+  0% { opacity: .25; transform: translate3d(0, 14px, 0) scale(.985); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes jm-match-photo {
+  0% { opacity: .2; transform: scale(1.075); filter: blur(4px) saturate(1.08); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0) saturate(1); }
+}
+@keyframes jm-match-title {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); filter: blur(5px); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes jm-match-rise {
+  0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* 减弱动态 / 保存流量 / 低端设备：全部立即可见，环境光静止，无位移与弹跳 */
+html.motion-lite .match-app::after { animation: none !important; opacity: .72; transform: none !important; }
+html.motion-lite .match-tools h1,
+html.motion-lite .match-tools button,
+html.motion-lite .match-feed .match-card,
+html.motion-lite .match-feed .match-card > .match-card-layout > div,
+html.motion-lite .match-feed .match-card .match-photo img,
+html.motion-lite .match-tools .match-mode .iconfont {
+  animation: none !important;
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+html.motion-lite .match-tools button:active { transform: none !important; }
+
+/* 从详情 / 立即响应返回并恢复滚动位置：已加载的卡片直接呈现，不重播入场 */
+html:not(.motion-lite) .match-feed .match-card.is-instant .match-photo img,
+html:not(.motion-lite) .match-feed .match-card.is-instant :is(.match-headline, .match-brief, .match-people, .match-host, .match-card-actions) {
+  animation: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-app::after { animation: none !important; opacity: .72; transform: none !important; }
+  .match-tools h1, .match-tools button,
+  .match-feed .match-card,
+  .match-feed .match-card .match-photo img,
+  .match-feed .match-card :is(.match-headline, .match-brief, .match-people, .match-host, .match-card-actions, .match-photo),
+  .match-tools .match-mode .iconfont {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .match-tools button:active { transform: none !important; }
+  .match-feed .match-card.is-armed :is(.match-photo, .match-headline, .match-brief, .match-people, .match-host, .match-card-actions) { opacity: 1 !important; }
+}

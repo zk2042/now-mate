@@ -9,6 +9,7 @@
 
   const QM = window.QMSession;
   if (!QM) return;
+  if (typeof QM.toast === 'function') window.JidaToast = message => QM.toast(message);
 
   const params = new URLSearchParams(location.search);
   const id = params.get('id') || '';
@@ -601,41 +602,21 @@
     if (!event.key || event.key === favoriteKey()) syncFavorite();
   });
 
-  async function copyShareLink(link) {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(link);
-        return true;
-      }
-    } catch { /* fall through to the legacy copy command */ }
-    try {
-      const area = document.createElement('textarea');
-      area.value = link;
-      area.setAttribute('readonly', '');
-      area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;';
-      document.body.append(area);
-      area.select();
-      const copied = document.execCommand('copy');
-      area.remove();
-      return copied;
-    } catch {
-      return false;
-    }
-  }
-
-  // 不再调用 navigator.share / canShare：Windows 版 Edge 的 Web Share 实现会在部分环境触发
-  // 渲染进程崩溃（RESULT_CODE_KILLED_BAD_MESSAGE）。改为复制链接，复制失败则弹出可手动复制的链接面板。
-  $('#needShare').addEventListener('click', async () => {
+  // 与快匹配浏览页共用同一个页内分享面板（jida-share.js），不再单独实现一套弹层。
+  $('#needShare').addEventListener('click', () => {
+    if (!window.JidaShare) return;
     const url = new URL(location.href);
     url.search = '';
     url.hash = '';
     url.searchParams.set('id', need.id);
-    const link = url.href;
-    if (await copyShareLink(link)) {
-      QM.toast('已复制分享链接');
-      return;
-    }
-    openShareSheet(link);
+    window.JidaShare.open({
+      heading: '分享急寻',
+      subtitle: '把这条急寻发给想一起出发的搭子',
+      title: need.title,
+      meta: `${need.type || '急寻'} · ${need.departure || '时间待定'}`,
+      url: url.href,
+      fallbackSelector: '#needShare'
+    });
   });
 
   /* ---------- 弹层 -------------------------------------------------------- */
@@ -695,32 +676,6 @@
     layer.querySelector('#needSheetTitle').focus({ preventScroll: true });
   }
 
-  function openShareSheet(link) {
-    sheet({
-      kicker: '快匹配分享',
-      title: '分享这条急寻',
-      sub: '复制链接发给同学，对方打开即可查看这条急寻。',
-      actions: [{ label: '完成' }]
-    });
-    const actions = layer.querySelector('[data-actions]');
-    if (!actions) return;
-    const field = document.createElement('label');
-    field.className = 'qm-share-link';
-    const caption = document.createElement('span');
-    caption.textContent = '分享链接';
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.readOnly = true;
-    input.value = link;
-    input.setAttribute('aria-label', '分享链接');
-    input.addEventListener('focus', () => input.select());
-    input.addEventListener('click', () => input.select());
-    field.append(caption, input);
-    actions.before(field);
-    input.focus({ preventScroll: true });
-    input.select();
-  }
-
   function hideSheet() {
     if (!layer || !layer.classList.contains('is-open') || layer.classList.contains('is-closing')) return;
     layer.classList.add('is-closing');
@@ -775,7 +730,7 @@
     paintState();
     sheet({
       title: '响应已发出',
-      sub: `在剩余 ${QM.time(left())} 内，等 ${need.author} 确认后即成局。成局会进入活动房间，在此之前双方都看不到联系方式。`,
+      sub: `在剩余 ${QM.time(left())} 内，等 ${need.author} 确认后即成局。成局后可以查看同行凭据，在此之前双方都看不到联系方式。`,
       actions: [
         { label: '等着发起者确认', tone: 'lime' },
         { label: '撤回这次响应', run: () => withdraw() }

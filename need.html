@@ -13,9 +13,11 @@
   <link rel="stylesheet" href="./css/qm-system.css">
   <link rel="stylesheet" href="./css/qm-need.css">
   <link rel="stylesheet" href="./css/like-jelly.css">
+  <link rel="stylesheet" href="./css/jida-share.css?v=20261219-10">
   <script defer src="./js/campus-data.js"></script>
   <script defer src="./js/qm-session.js"></script>
-  <script defer src="./js/qm-need.js"></script>
+  <script defer src="./js/jida-share.js?v=20261219-10"></script>
+  <script defer src="./js/qm-need.js?v=20261219-10"></script>
   <script defer src="./js/need-visual.js"></script>
 </head>
 
@@ -185,6 +187,34 @@
       <button class="need-withdraw" type="button" id="needWithdraw" hidden>撤回这次响应</button>
     </div>
   </main>
+
+  <dialog class="jida-share-sheet" id="shareSheet" aria-labelledby="shareTitle">
+    <div class="share-panel">
+      <header class="share-head">
+        <div>
+          <h2 id="shareTitle">分享急寻</h2>
+          <p id="shareSubtitle">把这条急寻发给想一起出发的搭子</p>
+        </div>
+        <button class="sheet-close" id="shareClose" type="button" aria-label="关闭分享">×</button>
+      </header>
+      <div class="share-body">
+        <div class="share-activity">
+          <span class="share-activity-icon" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/></svg></span>
+          <div class="share-activity-copy">
+            <strong id="shareActivityTitle"></strong>
+            <span id="shareActivityMeta"></span>
+          </div>
+        </div>
+        <label class="share-link-label" for="shareLinkInput">分享链接</label>
+        <div class="share-link-row">
+          <input id="shareLinkInput" type="text" readonly inputmode="url" spellcheck="false" autocomplete="off">
+          <button type="button" class="ds-btn ds-btn--ink share-copy" id="shareCopy">复制链接</button>
+        </div>
+        <p class="share-hint" id="shareHint">复制后发送给同学即可。</p>
+      </div>
+      <footer class="share-foot"><button type="button" class="ds-btn ds-btn--ghost" id="shareDone">关闭</button></footer>
+    </div>
+  </dialog>
 
   <div class="qm-toast" role="status"></div>
 </body>

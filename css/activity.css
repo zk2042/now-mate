@@ -2429,11 +2429,11 @@
 .act-success {
   position: relative;
   max-height: calc(100dvh - 28px);
-  padding: 24px 21px 20px;
+  padding: 16px 18px 12px;
   overflow-x: hidden;
   overflow-y: auto;
   border: 1px solid rgba(255, 255, 255, .75);
-  border-radius: 30px;
+  border-radius: 28px;
   background:
     radial-gradient(circle at 50% 0%, #fff0e8 0%, transparent 38%),
     var(--act-cream);
@@ -2444,21 +2444,6 @@
 
 .act-success::-webkit-scrollbar {
   display: none;
-}
-
-.act-success__rays {
-  position: absolute;
-  top: -94px;
-  left: 50%;
-  width: 300px;
-  height: 300px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 121, 92, .14) 0deg 5deg, transparent 5deg 16deg);
-  opacity: .52;
-  pointer-events: none;
-  transform: translateX(-50%);
-  -webkit-mask-image: radial-gradient(circle, transparent 0 28%, #000 54%, transparent 72%);
-  mask-image: radial-gradient(circle, transparent 0 28%, #000 54%, transparent 72%);
 }
 
 .act-success__close {
@@ -2490,38 +2475,61 @@
   outline-offset: 2px;
 }
 
-.act-success__seal {
+/* 已发出状态行：改写自 DSH send-fly（纸飞机发送）的纸飞机 + 虚线轨迹视觉语言，
+   只取“邀请发出”的状态表达，不再使用大圆对号与放射背景。 */
+.act-success__sent {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 1px auto 8px;
+  padding: 3px 11px 3px 3px;
+  border: 1px solid rgba(255, 121, 92, .2);
+  border-radius: 999px;
+  background: rgba(255, 253, 249, .76);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .82),
+    0 10px 22px -18px rgba(118, 56, 34, .5);
+}
+
+.act-success__plane {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
-  margin: 3px auto 14px;
-  border: 2px solid #fffdf6;
-  border-radius: 50%;
-  background: radial-gradient(circle at 30% 22%, #ffb49a 0%, var(--act-coral) 46%, #e75c40 100%);
-  color: var(--act-ink);
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: linear-gradient(145deg, #ff9a80, var(--act-coral) 58%, #e65c40);
+  color: #fffdf6;
   box-shadow:
-    0 18px 26px -15px rgba(138, 56, 31, .5),
-    inset 0 1px 0 rgba(255, 255, 255, .5);
-  transform: rotate(-5deg);
+    inset 0 1px 0 rgba(255, 255, 255, .38),
+    0 5px 12px -6px rgba(210, 82, 52, .55);
+  transform: rotate(-8deg);
 }
 
-.act-success__seal-ring {
-  position: absolute;
-  inset: 5px;
-  border: 1px dashed rgba(25, 28, 26, .38);
-  border-radius: 50%;
+.act-success__plane svg {
+  display: block;
+  width: 14px;
+  height: 14px;
 }
 
-.act-success__check {
-  width: 32px;
-  height: 32px;
-  stroke-width: 2.6;
+.act-success__trail {
+  width: 26px;
+  height: 17px;
+  overflow: visible;
+  color: var(--act-coral);
 }
 
-.act-success__kicker {
-  position: relative;
+.act-success__trail path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+.act-success__stamp {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2529,23 +2537,24 @@
   font-size: 12px;
   font-weight: 700;
   line-height: 1.2;
-  letter-spacing: .07em;
+  letter-spacing: .04em;
+  white-space: nowrap;
 }
 
-.act-success__kicker i {
-  width: 6px;
-  height: 6px;
+.act-success__stamp i {
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
-  background: var(--act-coral);
+  background: var(--lime);
 }
 
 .act-success h2 {
   position: relative;
-  margin-top: 8px;
+  margin-top: 0;
   color: var(--act-ink);
-  font-size: 28px;
+  font-size: 25px;
   font-weight: 800;
-  line-height: 1.2;
+  line-height: 1.16;
   letter-spacing: -.05em;
   text-wrap: balance;
 }
@@ -2556,33 +2565,39 @@
 
 .act-success__desc {
   position: relative;
-  max-width: 282px;
-  margin: 9px auto 15px;
+  max-width: 256px;
+  margin: 5px auto 9px;
   color: var(--act-muted);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 13px;
+  line-height: 1.52;
 }
 
 .act-receipt {
   position: relative;
-  display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  padding: 9px;
+  display: block;
+  padding: 12px;
   border: 1px solid var(--act-rule);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--act-paper);
   text-align: left;
   box-shadow: 0 10px 24px -22px rgba(60, 43, 28, .5);
 }
 
+.act-receipt__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
 .act-receipt__cover {
   position: relative;
-  align-self: stretch;
-  min-height: 106px;
+  flex: 0 0 clamp(104px, 39%, 136px);
+  aspect-ratio: 16 / 10;
+  min-height: 0;
   overflow: hidden;
-  border-radius: 14px;
+  border-radius: 12px;
   background: #242824;
 }
 
@@ -2594,46 +2609,55 @@
   object-fit: cover;
 }
 
-.act-receipt__cover::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(0deg, rgba(13, 17, 14, .72), transparent 58%);
-}
-
-.act-receipt__cover span {
-  position: absolute;
-  z-index: 1;
-  right: 7px;
-  bottom: 7px;
-  left: 7px;
-  overflow: hidden;
-  color: #fffdf6;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .act-receipt__body {
   min-width: 0;
-  padding: 3px 2px 1px 0;
+  padding: 0;
 }
 
-.act-receipt__body h3 {
+.act-receipt__head {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 0;
+}
+
+.act-receipt__head h3 {
+  flex: none;
+  width: 100%;
+  min-width: 0;
   display: -webkit-box;
-  margin: 0 0 6px;
+  margin: 0;
   overflow: hidden;
   color: var(--act-ink);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 800;
-  line-height: 1.36;
+  line-height: 1.32;
   letter-spacing: -.02em;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+
+.act-receipt__tag {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 21px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--act-coral-wash);
+  color: var(--act-coral-ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .act-receipt__body p {
@@ -2642,9 +2666,13 @@
   gap: 5px;
   margin-top: 4px;
   color: var(--act-muted);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 500;
   line-height: 1.45;
+}
+
+.act-receipt__body p:first-child {
+  margin-top: 0;
 }
 
 .act-receipt__body p .act-ico {
@@ -2689,10 +2717,14 @@
 .act-success__note {
   position: relative;
   max-width: 286px;
-  margin: 11px auto 0;
+  margin: 9px auto 0;
   color: var(--act-muted);
   font-size: 12px;
   line-height: 1.55;
+}
+
+.act-dialog--success .act-dialog__actions {
+  margin-top: 12px;
 }
 
 .act-success__burst {

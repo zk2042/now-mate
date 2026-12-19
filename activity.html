@@ -11,10 +11,10 @@
   <link rel="stylesheet" href="./css/publish-icons.css">
   <link rel="stylesheet" href="./css/variables.css">
   <link rel="stylesheet" href="./css/base.css">
-  <link rel="stylesheet" href="./css/activity.css">
-  <link rel="stylesheet" href="./css/activity-motion.css">
-  <script defer src="./js/activity.js"></script>
-  <script defer src="./js/activity-motion.js"></script>
+  <link rel="stylesheet" href="./css/activity.css?v=20261219-16">
+  <link rel="stylesheet" href="./css/activity-motion.css?v=20261219-16">
+  <script defer src="./js/activity.js?v=20261219-16"></script>
+  <script defer src="./js/activity-motion.js?v=20261219-16"></script>
 </head>
 
 <body class="act-body">
@@ -452,23 +452,31 @@
       <button type="button" class="act-success__close" id="successClose" aria-label="关闭">
         <svg class="act-ico" aria-hidden="true"><use href="#i-x"></use></svg>
       </button>
-      <div class="act-success__rays" aria-hidden="true"></div>
       <div class="act-success__burst" id="successBurst" aria-hidden="true"></div>
-      <div class="act-success__seal" aria-hidden="true">
-        <span class="act-success__seal-ring"></span>
-        <svg class="act-ico act-success__check"><use href="#i-check"></use></svg>
+      <div class="act-success__sent">
+        <span class="act-success__plane" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.4 3.2a.8.8 0 0 0-.86-.14L3.1 10.6a.8.8 0 0 0 .06 1.48l6.4 2.15 2.16 6.4a.8.8 0 0 0 1.48.06l8.34-16.6a.8.8 0 0 0-.14-.89z"/><path fill="rgba(0,0,0,.18)" d="M9.56 14.23 20.6 3.7 12.1 19.8z"/></svg>
+        </span>
+        <svg class="act-success__trail" viewBox="0 0 56 26" aria-hidden="true">
+          <path pathLength="1" d="M2 21 Q20 4 52 9"/>
+          <path pathLength="1" d="M8 24 Q24 12 42 13" opacity=".38"/>
+        </svg>
+        <span class="act-success__stamp"><i aria-hidden="true"></i>已提交审核</span>
       </div>
-      <span class="act-success__kicker"><i aria-hidden="true"></i>已提交审核</span>
       <h2 id="successTitle" tabindex="-1">这场见面，<br>已经发出邀请。</h2>
-      <p class="act-success__desc">审核通过后会出现在活动列表。现在，先看看你的邀请卡吧。</p>
+      <p class="act-success__desc">审核通过后会出现在活动列表。<br>现在，先看看你的邀请卡吧。</p>
       <article class="act-receipt" aria-label="活动摘要">
-        <div class="act-receipt__cover">
-          <img id="receiptCover"
-            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
-          <span id="receiptTag"></span>
+        <div class="act-receipt__top">
+          <div class="act-receipt__head">
+            <span class="act-receipt__tag" id="receiptTag"></span>
+            <h3 id="receiptTitle"></h3>
+          </div>
+          <div class="act-receipt__cover">
+            <img id="receiptCover"
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+          </div>
         </div>
         <div class="act-receipt__body">
-          <h3 id="receiptTitle"></h3>
           <p><svg class="act-ico" aria-hidden="true"><use href="#i-calendar"></use></svg><span id="receiptWhen"></span></p>
           <p><svg class="act-ico" aria-hidden="true"><use href="#i-pin"></use></svg><span id="receiptWhere"></span></p>
           <p><svg class="act-ico" aria-hidden="true"><use href="#i-users"></use></svg><span id="receiptMeet"></span></p>

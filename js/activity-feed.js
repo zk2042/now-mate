@@ -13,6 +13,16 @@
     兴趣: 'recommend'
   };
 
+  // 首页「为你推荐」的示例活动与活动详情页数据一一对应；点击卡片直接进入对应详情。
+  const ACTIVITY_DETAIL_IDS = {
+    '夕阳下的半场球': 'sunset-basketball',
+    '新手桌游局：第一次玩也能轻松加入': 'beginner-boardgame',
+    '秋日校园漫步': 'autumn-campus-walk',
+    '校园图书交流会': 'book-exchange',
+    '午后自习小组，一起把期末计划写完': 'afternoon-study',
+    '校园摄影散步': 'campus-photo-walk'
+  };
+
   const clockOf = date => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
   function buildCard(item, when, date, startTime) {
@@ -48,7 +58,9 @@
     card.querySelector('.feed-nickname').textContent = item.host;
     card.querySelector('.feed-level span').textContent = item.level;
     card.addEventListener('click', () => {
-      if (item.activityId) location.href = `./matching.html?activity=${encodeURIComponent(item.activityId)}`;
+      const detailId = ACTIVITY_DETAIL_IDS[item.title];
+      if (detailId) location.href = `./activity-detail.html?activity=${encodeURIComponent(detailId)}`;
+      else if (item.activityId) location.href = `./matching.html?activity=${encodeURIComponent(item.activityId)}`;
       else feed.dispatchEvent(new CustomEvent('activityselect', { detail: { item, when } }));
     });
     return card;

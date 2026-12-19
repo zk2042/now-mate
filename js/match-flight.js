@@ -5,7 +5,7 @@
   if (!canvas) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const interrupted = () => document.hidden || motion.matches || location.hash || location.search || document.querySelector('dialog[open]');
-  if (interrupted() || window.scrollY > 1) return canvas.remove();
+  if (interrupted() || window.scrollY > 1 || document.documentElement.classList.contains('motion-lite')) return canvas.remove();
 
   const ctx = canvas.getContext('2d');
   const { top, width, height } = canvas.getBoundingClientRect();

@@ -1,0 +1,55 @@
+/* 即搭 · 底部导航动效（首页 / 快匹配 / 活动发现共用）
+ * 改写自 DSH Design Studio「tabbar-bounce · 弹跳标签栏」配方的图标压缩/弹起/落地回弹段，
+ * 按即搭反馈精简：只保留选中项图标一次轻弹（跳起 5px）与再次点击当前项的弹跳；
+ * 不加水波、不做按压缩放、不使用额外浅青柠背景/胶囊/光环；选中颜色仍由 components.css / match.css 原规则提供。
+ * 多页架构下链接直接跳转，新页面由 active 项完成一次落位弹跳，不伪造跨页共享滑块。
+ */
+.jida-nav .tab .tab-icon {
+  transform-origin: 50% 85%;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1), color .2s ease;
+}
+
+.jida-nav .tab small {
+  transition: color .24s ease, opacity .24s ease;
+}
+
+.jida-nav .tab:not(.active):hover { color: var(--ink); }
+.jida-nav.match-nav .tab:not(.active):hover { color: var(--match-chalk); }
+.jida-nav .tab:not(.active):hover .tab-icon { transform: translateY(-1px); }
+
+/* DSH tabbar-bounce 的图标弹跳：先压扁、跳起、落地回弹；最大高度 5px */
+.jida-nav.is-settling .tab.active .tab-icon { animation: jida-nav-hop .68s cubic-bezier(.3, .7, .4, 1) both; }
+.jida-nav .tab.is-hopping .tab-icon { animation: jida-nav-hop-run .64s cubic-bezier(.3, .7, .4, 1) both; }
+
+@keyframes jida-nav-hop {
+  0% { transform: scale(.86) translateY(0); }
+  18% { transform: translateY(2px) scale(1.16, .84); }
+  42% { transform: translateY(-5px) scale(.92, 1.1); }
+  64% { transform: translateY(0) scale(1.08, .93); }
+  80% { transform: translateY(-1.5px) scale(.98, 1.02); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes jida-nav-hop-run {
+  0% { transform: scale(.84) translateY(1px); }
+  20% { transform: translateY(2px) scale(1.14, .86); }
+  44% { transform: translateY(-5px) scale(.94, 1.08); }
+  68% { transform: translateY(0) scale(1.06, .95); }
+  84% { transform: translateY(-1.5px) scale(.99, 1.01); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+/* 减弱动态 / 保存流量 / 低端设备：保留静态选中色，不播放弹跳 */
+html.motion-lite .jida-nav .tab .tab-icon {
+  animation: none !important;
+  transform: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jida-nav .tab .tab-icon {
+    animation: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

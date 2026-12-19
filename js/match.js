@@ -479,8 +479,7 @@
       actions(button('确认成局', change(['confirm'], 'room')), withdraw);
     } else if (phase === 'room') {
       status('双方已确认成局。');
-      actions(button('查看房间预览', () => show({ kind: 'room', name: item.title, place: item.place,
-        start: entry.departure, back: view })));
+      actions(button('进入房间', () => showToast('房间功能待开发，敬请期待')));
     } else if (phase === 'expired') {
       status('本轮急寻已超时，不能再响应。');
       actions(button('返回附近急寻', () => dialog.close(), 'match-secondary'));
@@ -646,9 +645,8 @@
         }), cancel);
       }
     } else if (phase === 'room') {
-      status('双方已确认成局，可进入活动房间。');
-      actions(button('查看房间预览', () => show({ kind: 'room', name: need.title, place, destination,
-        start: formatDate(need.start), back: { kind: 'progress' } })),
+      status('双方已确认成局。');
+      actions(button('进入房间', () => showToast('房间功能待开发，敬请期待')),
       button('发布新急寻', openPublish, 'match-secondary'));
     } else {
       status(phase === 'expired' ? '匹配窗口已结束，未成局，不扣信用分。' : '急寻已取消，可重新发布。');
@@ -722,15 +720,7 @@
     else if (view.kind === 'progress' || view.kind === 'cancel') renderProgress(time);
     else if (signature !== view.kind) {
       signature = view.kind;
-      if (view.kind === 'room') {
-        heading('房间预览', '双方确认成局后，可在这里查看集合信息。');
-        const rows = [['急寻', view.name]];
-        if (view.place) rows.push(['集合地点', view.place]);
-        if (view.destination) rows.push(['目的地', view.destination]);
-        rows.push(['出发时间', view.start]);
-        facts(rows);
-        actions(button('返回成局结果', () => show(view.back), 'match-secondary'));
-      } else if (view.kind === 'share') {
+      if (view.kind === 'share') {
         heading('分享急寻', '请复制下方链接发送给同学。');
         const fields = element('div', '', 'match-form');
         const label = element('label', '分享链接');
@@ -808,7 +798,7 @@
   });
   searchEntry.addEventListener('click', () => { window.location.href = './search.html?from=match'; });
   document.querySelectorAll('[data-coming]').forEach(tab => tab.addEventListener('click', () =>
-    showToast(`${tab.dataset.coming}暂未开放`)));
+    showToast(`${tab.dataset.coming}功能待开发，敬请期待`)));
   window.addEventListener('storage', event => {
     if (!event.key || event.key === ownKey) refresh();
     if (!event.key || event.key.startsWith(favoritePrefix)) {
@@ -844,6 +834,7 @@
   const restoreState = restoreRequested && params.get('progress') !== '1' && !params.has('need')
     ? readBrowseState()
     : null;
+  if (restoreState) document.documentElement.classList.add('match-returning');
   if (restoreState?.mode === 'grid') {
     mode = 'grid';
     feed.dataset.layout = mode;
